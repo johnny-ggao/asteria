@@ -1,0 +1,17 @@
+{
+  "conversationId": "95e7cb06-702d-4325-9071-23f3a6866975",
+  "summary": "",
+  "summarizedThroughMessageId": null,
+  "rawItemCount": 0,
+  "updatedAt": null,
+  "budget": {
+    "windowTokens": 400000,
+    "ratio": 0.5,
+    "usedTokens": 0,
+    "budgetTokens": 200000
+  },
+  "skillIndex": [],
+  "retainedTurns": {
+    "count": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "local-work-agent",
+      "name": "本地工作智能体",
+      "description": "默认本地工作智能体",
+      "model": "gpt-5.4",
+      "reasoning": "medium",
+      "tools": [],
+      "toolPreset": "general",
+      "toolInclude": [],
+      "toolExclude": [],
+      "workers": [],
+      "workspace": {
+        "id": "default",
+        "name": "默认工作区",
+        "path": "/var/folders/9j/7pffvvhx66d9z5pjkq0c8myh0000gn/T/vulture-capture-http-profile-68741/agents/local-work-agent",
+        "createdAt": "2026-05-21T17:46:58.978140Z",
+        "updatedAt": "2026-05-21T17:46:58.978140Z"
+      },
+      "instructions": "You are Vulture, a local-first general assistant.",
+      "createdAt": "2026-05-21T17:46:58.978140Z",
+      "updatedAt": "2026-05-21T17:46:58.978140Z"
+    }
+  ]
+}

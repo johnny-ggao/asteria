@@ -1,0 +1,289 @@
+/*
+ * apps/frontend/src/styles/tokens.css
+ *
+ * Linear B&W base layer of the design-token cascade (Phase 1 Plan 01-01).
+ *
+ * Token values are copied value-for-value from the design bundle's
+ *   /tmp/vulture-design-AAuv/vulture/project/shared/tokens-linear.css
+ * per D-08 ("1:1 copy"). Do NOT invent token values, restyle, or "simplify";
+ * if a value looks wrong, ask the user — do not deviate.
+ *
+ * Cascade order (matches design bundle prototype.html <head> link order, D-04):
+ *   1. tokens.css            -- THIS FILE: base + Tailwind @theme bridge
+ *   2. tokens-density.css    -- variant scaffold (Plan 01-02)
+ *   3. tokens-linear.css     -- Linear identity overlay (Plan 01-02)
+ *
+ * @layer order (D-03 / chat9): `base, variants, theme` — `theme` must win last
+ * so Tailwind utilities resolve against the final token values. This file
+ * declares the layer order on its first line; Plan 01-02 injects `variants`
+ * declarations and the overlay file consumes the same order.
+ *
+ * data-theme host (D-09): `<html>` (matches `:root[data-theme="…"]` selectors
+ * and design bundle prototype.html line 52). ThemeToggle already writes to
+ * `document.documentElement`.
+ *
+ * Fonts (D-05 / D-06 / Q-MONO): Inter Variable + JetBrains Mono Variable
+ * loaded via @fontsource-variable npm packages — no Google Fonts CDN
+ * (Tauri is offline). CJK fallback (D-07): 'PingFang SC', 'Noto Sans CJK SC'.
+ */
+
+@layer base, variants, theme;
+
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ============================================================
+ * @layer base — design-token declarations + reset
+ * ============================================================ */
+@layer base {
+  /* ----------------------------------------------------------
+   * Light (default) — Linear light: cool off-white #FFFFFF + 高对比黑
+   * Source: tokens-linear.css :root, :root[data-theme="light"] (lines 19-133)
+   * ---------------------------------------------------------- */
+  :root,
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --font-sans:
+      'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+      'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+    --font-mono:
+      'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* 表面:纯白工作区,侧栏比窗口略灰 */
+    --shell-gradient-from: #ffffff;
+    --shell-gradient-to:   #ffffff;
+    --background:  #ffffff;
+    --surface:     #ffffff;
+    --bg-tertiary: #ffffff;
+    --lin-sidebar-bg: #fbfbfb;
+    --lin-panel-bg:   #fafafa;
+
+    /* 中性灰阶填充 */
+    --fill-1: rgba(10, 10, 12, 0.035);
+    --fill-2: rgba(10, 10, 12, 0.06);
+    --fill-3: rgba(10, 10, 12, 0.10);
+    --fill-4: rgba(10, 10, 12, 0.16);
+
+    /* Linear 文字层级:高对比黑 + 中灰 + 浅灰 */
+    --text-1: rgba(10, 10, 12, 0.92);
+    --text-2: rgba(10, 10, 12, 0.56);
+    --text-3: rgba(10, 10, 12, 0.40);
+
+    /* 极细发丝边 */
+    --border:        rgba(10, 10, 12, 0.08);
+    --border-strong: rgba(10, 10, 12, 0.14);
+    --input:         #ffffff;
+
+    /* 中性 bubble / code 表面 */
+    --user-bubble:      #f4f4f5;
+    --assistant-bubble: transparent;
+    --tool-surface:     #fafafa;
+    --reasoning-fg:     rgba(10, 10, 12, 0.52);
+    --code-bg:          #f4f4f5;
+    --code-fg:          #18181b;
+
+    /* 「品牌色」整体压成接近黑(Linear B&W → #18181B) */
+    --brand:           #18181b;
+    --brand-foreground:#ffffff;
+    --brand-hover:     #27272a;
+    --brand-active:    #09090b;
+    --brand-subtle:    rgba(10, 10, 12, 0.06);
+    --brand-border:    rgba(10, 10, 12, 0.18);
+    --brand-ring:      rgba(10, 10, 12, 0.18);
+
+    /* 状态色:压到几乎中性,只保留极弱的色相 */
+    --status-success: #16a34a;
+    --status-warning: #ca8a04;
+    --status-danger:  #dc2626;
+    --status-info:    #525b6b;
+
+    --success-bg:        rgba(22, 163, 74, 0.08);
+    --success-border:    rgba(22, 163, 74, 0.20);
+    --success-border-2:  rgba(22, 163, 74, 0.32);
+    --success-fg:        #15803d;
+
+    --warning-bg-soft:   rgba(202, 138, 4, 0.05);
+    --warning-bg:        rgba(202, 138, 4, 0.10);
+    --warning-border:    rgba(202, 138, 4, 0.22);
+    --warning-border-2:  rgba(202, 138, 4, 0.34);
+    --warning-fg:        #a16207;
+
+    --danger-bg-soft:    rgba(220, 38, 38, 0.05);
+    --danger-bg:         rgba(220, 38, 38, 0.08);
+    --danger-border:     rgba(220, 38, 38, 0.20);
+    --danger-border-2:   rgba(220, 38, 38, 0.32);
+    --danger-fg:         #b91c1c;
+
+    --info-bg:           rgba(82, 91, 107, 0.08);
+    --info-border:       rgba(82, 91, 107, 0.20);
+    --info-fg:           #3f4754;
+
+    /* Glass:Linear 不用玻璃,统一压成 solid */
+    --glass-titlebar-bg: rgba(255, 255, 255, 0.94);
+    --glass-sidebar-bg:  var(--lin-sidebar-bg);
+    --glass-popover-bg:  #ffffff;
+    --glass-border:      rgba(10, 10, 12, 0.08);
+    --glass-border-inner:rgba(255, 255, 255, 0.50);
+    --glass-blur:        0px;
+    --glass-saturate:    100%;
+    --glass-shadow:
+      0 0 0 0.5px rgba(10, 10, 12, 0.08),
+      0 8px 24px -8px rgba(10, 10, 12, 0.10);
+
+    /* Elevation:极致克制,基本不用阴影 */
+    --shadow-rest:   0 0 0 0.5px rgba(10, 10, 12, 0.04);
+    --shadow-hover:  0 0 0 0.5px rgba(10, 10, 12, 0.08);
+    --shadow-popover:
+      0 0 0 0.5px rgba(10, 10, 12, 0.10),
+      0 12px 32px rgba(10, 10, 12, 0.10);
+
+    /* 圆角:Linear 喜欢 4-8px */
+    --r-xs: 3px;
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-xl: 10px;
+    --r-pill: 9999px;
+
+    /* 间距 spacing scale (theme-invariant) */
+    --s-1:  4px;
+    --s-2:  8px;
+    --s-3:  10px;
+    --s-4:  14px;
+    --s-5:  18px;
+    --s-6:  22px;
+    --s-7:  26px;
+    --s-8:  28px;
+    --s-10: 40px;
+    --s-12: 48px;
+
+    /* 字号紧一档 */
+    --t-xs:   11px;
+    --t-sm:   12px;
+    --t-base: 13px;
+    --t-md:   13.5px;
+    --t-lg:   16px;
+    --t-xl:   20px;
+    --t-2xl:  24px;
+    --t-3xl:  32px;
+
+    /* 短别名:遗留 page CSS 使用 var(--bg)/var(--warning) 等,
+       这里映射到完整 token 名,避免无声 fallback (Phase 1 review CR-01) */
+    --bg:       var(--background);
+    --success:  var(--status-success);
+    --warning:  var(--status-warning);
+    --danger:   var(--status-danger);
+  }
+
+  /* ----------------------------------------------------------
+   * Dark — Linear 标志性 #08090A 近黑
+   * Source: tokens-linear.css :root[data-theme="dark"] (lines 138-185)
+   * ---------------------------------------------------------- */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --shell-gradient-from: #08090a;
+    --shell-gradient-to:   #08090a;
+    --background:  #08090a;
+    --surface:     #101113;
+    --bg-tertiary: #08090a;
+    --lin-sidebar-bg: #0c0d0f;
+    --lin-panel-bg:   #0a0b0d;
+
+    --fill-1: rgba(255, 255, 255, 0.04);
+    --fill-2: rgba(255, 255, 255, 0.07);
+    --fill-3: rgba(255, 255, 255, 0.11);
+    --fill-4: rgba(255, 255, 255, 0.18);
+
+    --text-1: rgba(255, 255, 255, 0.94);
+    --text-2: rgba(255, 255, 255, 0.58);
+    --text-3: rgba(255, 255, 255, 0.40);
+
+    --border:        rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --input:         #141518;
+
+    --user-bubble:      #18191c;
+    --tool-surface:     #101113;
+    --code-bg:          #141518;
+    --code-fg:          #f4f4f5;
+
+    --brand:           #f4f4f5;
+    --brand-foreground:#0a0b0d;
+    --brand-hover:     #ffffff;
+    --brand-active:    #d4d4d8;
+    --brand-subtle:    rgba(255, 255, 255, 0.08);
+    --brand-border:    rgba(255, 255, 255, 0.20);
+    --brand-ring:      rgba(255, 255, 255, 0.18);
+
+    --glass-titlebar-bg: rgba(8, 9, 10, 0.95);
+    --glass-sidebar-bg:  var(--lin-sidebar-bg);
+    --glass-popover-bg:  #18191c;
+    --glass-border:      rgba(255, 255, 255, 0.08);
+
+    --shadow-rest:   0 0 0 0.5px rgba(255, 255, 255, 0.04);
+    --shadow-hover:  0 0 0 0.5px rgba(255, 255, 255, 0.10);
+    --shadow-popover:
+      0 0 0 0.5px rgba(255, 255, 255, 0.10),
+      0 12px 32px rgba(0, 0, 0, 0.50);
+  }
+
+  /* ----------------------------------------------------------
+   * Body / 全局 — Linear page surface + typography defaults
+   * Source: tokens-linear.css body / .page-wrap (lines 190-202)
+   * + minimal reset from design bundle tokens.css (lines 172-186)
+   * ---------------------------------------------------------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+
+  /* Phase 2 WR-04 收尾:body background 单一 source 已迁至 00-shell.css
+     (`body { background: var(--shell-gradient-from); }` 与
+      `:root[data-theme="dark"] body { background: var(--background); }`)。
+     tokens.css 只 expose --shell-gradient-from / --background 变量,不直接给 body 上色。
+     下面 body ruleset 保留 typography / font / color 设置 — 这些不属于 shell-chrome 范围。 */
+  body {
+    font-feature-settings: 'ss01', 'cv11', 'calt';
+    letter-spacing: -0.005em;
+    font-family: var(--font-sans);
+    font-size: var(--t-base);
+    line-height: 1.5;
+    color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Phase 2 WR-04 收尾:.page-wrap background 单一 source 也迁至 00-shell.css。 */
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, h3, h4, p, pre, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ============================================================
+ * @layer theme — Tailwind v4 bridge (republish only; values live in @layer base)
+ * D-03: @theme exposes tokens under the names Tailwind utilities expect
+ * (`bg-surface` → `--color-surface`, `font-sans` → `--font-sans`, etc.)
+ * ============================================================ */
+@layer theme {
+  @theme {
+    --color-background:        var(--background);
+    --color-surface:           var(--surface);
+    --color-foreground:        var(--text-1);
+    --color-muted-foreground:  var(--text-2);
+    --color-border:            var(--border);
+    --color-input:             var(--input);
+    --color-brand:             var(--brand);
+    --color-brand-foreground:  var(--brand-foreground);
+
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+
+    --radius-xs: var(--r-xs);
+    --radius-sm: var(--r-sm);
+    --radius-md: var(--r-md);
+    --radius-lg: var(--r-lg);
+    --radius-xl: var(--r-xl);
+  }
+}

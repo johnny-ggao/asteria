@@ -1,0 +1,533 @@
+/* =============================================================
+ * apps/frontend/src/styles/10-conv/turn.css
+ *
+ * Slice 2a: Turn-block — PlanFold + PlanStep rows + TurnReply pending.
+ *
+ * resolve-on-port: flattened from conv-extra-4.css turn-plan section
+ * (the last cascade winner for TWEAK_DEFAULTS: density=compact,
+ * accent=warm, sidebar=glass, theme=light, card=bordered).
+ *
+ * Rules already present in structure.css (base .turn-plan / .turn-plan-head /
+ * .turn-plan-icon / .turn-plan-title / .turn-plan-meta) are NOT duplicated
+ * here. This file adds what structure.css stub-omitted:
+ *   - .turn-plan-spin / vspin keyframe
+ *   - .turn-plan running/error state colours
+ *   - .turn-plan-chev + rotate open
+ *   - .turn-plan-body dashed rail
+ *   - .turn-plan-active / .turn-plan-dots animations
+ *   - .plan-step full rules (dot colours, states, chev, detail)
+ *   - .ps-spinner / .ps-running-tag
+ *   - .turn-reply-pending / .trp-dots / .trp-label
+ *   - .msg-turn state classes
+ *
+ * Dead appearance-variant selectors stripped (no [data-card=recessed],
+ * no [data-shell], no [data-accent=muted]). Live app-state rules kept:
+ *   - [data-theme="dark"] for dark mode
+ *   - .is-running / .is-done / .is-error / .is-aborted on .msg-turn
+ *   - .is-state-running / .is-state-pending / .is-state-done on .plan-step
+ * No !important.
+ * ============================================================= */
+
+/* ─── .msg-turn wrapper ──────────────────────────────────────── */
+/* Pure state carrier; no visual chrome */
+.msg-turn { display: contents; }
+
+/* ─── turn-plan: spinner + state colours ────────────────────── */
+/* Note: .turn-plan base margin/max-width lives in structure.css */
+
+.turn-plan-spin {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.4px solid var(--brand);
+  border-right-color: transparent;
+  animation: vspin 0.8s linear infinite;
+}
+
+@keyframes vspin {
+  to { transform: rotate(360deg); }
+}
+
+.turn-plan.is-error .turn-plan-icon {
+  color: var(--status-danger);
+  opacity: 1;
+}
+
+.turn-plan.is-running .turn-plan-icon {
+  color: var(--brand-active);
+  opacity: 1;
+}
+
+/* ─── Chevron ────────────────────────────────────────────────── */
+.turn-plan-chev {
+  color: var(--text-3);
+  opacity: 0.7;
+  transition: transform 200ms, opacity 120ms;
+  flex-shrink: 0;
+  margin-left: 1px;
+  display: grid;
+  place-items: center;
+}
+
+.turn-plan-head:hover .turn-plan-chev { opacity: 1; }
+
+.turn-plan.is-open .turn-plan-chev { transform: rotate(90deg); }
+
+/* ─── Expanded body — dashed left rail, no card ─────────────── */
+.turn-plan-body {
+  margin: 2px 0 0 6px;
+  padding: 2px 0 2px 10px;
+  border-left: 1px dashed var(--border-strong);
+}
+
+/* ─── Running state title decorations ───────────────────────── */
+.msg-turn.is-running .turn-plan-title { color: var(--text-1); }
+.msg-turn.is-running .turn-plan-head  { color: var(--text-1); }
+
+.turn-plan-active {
+  color: var(--brand-active);
+  font-weight: 500;
+}
+
+/* Blinking dots — CSS content animation */
+.turn-plan-dots {
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  letter-spacing: 0.05em;
+  animation: dotPulse 1.4s steps(4, end) infinite;
+}
+
+@keyframes dotPulse {
+  0%   { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* ─── plan-step: single step row ────────────────────────────── */
+.plan-step { position: relative; }
+
+.plan-step-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--text-2);
+  text-align: left;
+  cursor: default;
+  border-radius: 4px;
+  min-width: 0;
+}
+
+/* ─── Step dot / icon ────────────────────────────────────────── */
+.plan-step-dot {
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text-3);
+  opacity: 0.85;
+}
+
+.plan-step-dot svg { width: 11px; height: 11px; }
+
+/* Per-kind dot colours (Linear B&W: status hue for semantic states, neutral for the rest) */
+.plan-step.is-think     .plan-step-dot { color: var(--text-2); }
+.plan-step.is-tool      .plan-step-dot,
+.plan-step.is-edit      .plan-step-dot,
+.plan-step.is-parallel  .plan-step-dot { color: var(--brand-active); opacity: 0.75; }
+.plan-step.is-subagent  .plan-step-dot { color: var(--status-info); }
+.plan-step.is-retry     .plan-step-dot { color: var(--status-warning); }
+.plan-step.is-todo      .plan-step-dot { color: var(--status-success); }
+.plan-step.is-websearch .plan-step-dot { color: var(--status-info); }
+.plan-step.is-approval  .plan-step-dot { color: var(--status-warning); }
+
+/* ─── Step label / target / meta ────────────────────────────── */
+.plan-step-label {
+  font-weight: 400;
+  color: var(--text-1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.plan-step-target {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-step-meta {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.plan-step-meta .meta-mono { font-family: var(--font-mono); }
+
+/* ─── Step state: pending ────────────────────────────────────── */
+.plan-step.is-state-pending {
+  opacity: 0.55;
+}
+
+.plan-step.is-state-pending .plan-step-head { cursor: default; }
+
+/* ─── Step state: running ────────────────────────────────────── */
+.plan-step.is-state-running .plan-step-label {
+  color: var(--brand-active);
+  font-weight: 500;
+}
+
+.plan-step.is-state-running .plan-step-dot {
+  color: var(--brand);
+  opacity: 1;
+}
+
+/* Spinner inside a running step dot */
+.ps-spinner {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.4px solid var(--brand);
+  border-right-color: transparent;
+  animation: vspin 0.8s linear infinite;
+}
+
+/* "运行中" badge */
+.ps-running-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-active);
+  background: var(--brand-subtle);
+  border: 0.5px solid var(--brand-border);
+  padding: 0 5px;
+  border-radius: 3px;
+}
+
+/* ─── "正在生成回复" pending placeholder ─────────────────────── */
+.turn-reply-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.trp-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.trp-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--text-3);
+  opacity: 0.4;
+  animation: trpBlink 1.2s infinite ease-in-out;
+}
+
+.trp-dots span:nth-child(2) { animation-delay: 0.15s; }
+.trp-dots span:nth-child(3) { animation-delay: 0.30s; }
+
+@keyframes trpBlink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40%           { opacity: 0.95; transform: translateY(-1px); }
+}
+
+.trp-label { letter-spacing: 0.01em; }
+
+.turn-reply-memory {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border);
+  background: var(--fill-1);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ─── S2b: PlanStep expandable chev + detail + per-kind panels ── */
+
+/* Chevron — only shown on expandable steps */
+.plan-step-chev {
+  color: var(--text-3);
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: transform 200ms, opacity 120ms;
+}
+.plan-step.is-expandable .plan-step-head:hover .plan-step-chev { opacity: 1; }
+.plan-step.is-open .plan-step-chev { transform: rotate(90deg); opacity: 1; }
+
+/* Pending: hide chev, pointer stays default */
+.plan-step.is-state-pending .plan-step-chev { display: none; }
+.plan-step.is-state-pending .plan-step-head:hover { background: transparent; color: var(--text-2); }
+
+/* Detail panel — quiet, indented under step, no card */
+.plan-step-detail {
+  margin: 2px 6px 6px 20px;
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.plan-step-detail .ps-section {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 2px 0 3px;
+}
+.plan-step-detail .ps-section + .ps-section { margin-top: 8px; }
+.plan-step-detail .ps-pre {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--code-bg);
+  color: var(--text-2);
+  padding: 5px 8px;
+  border-radius: 3px;
+  border: 0.5px solid var(--border);
+  white-space: pre-wrap;
+  margin: 0;
+}
+.plan-step-prose {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.plan-step-prose code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 0.5px solid var(--border);
+}
+
+/* Parallel detail */
+.plan-step-parallel { display: flex; flex-direction: column; gap: 2px; }
+.plan-step-parallel-item {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  gap: 8px;
+  padding: 2px 0;
+  align-items: center;
+  font-size: 11px;
+}
+.plan-step-parallel-item .ps-tool-name { color: var(--text-1); }
+.plan-step-parallel-item .ps-tool-arg  { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-step-parallel-item .ps-tool-meta { color: var(--text-3); }
+
+/* Retry detail */
+.plan-step-retry { display: flex; flex-direction: column; gap: 2px; }
+.ps-retry-row {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr max-content;
+  gap: 8px;
+  padding: 2px 0;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.ps-retry-row.is-fail { color: var(--danger-fg); }
+.ps-retry-row.is-ok   { color: var(--success-fg); }
+.ps-retry-idx { color: var(--text-3); }
+.ps-retry-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.ps-retry-status.is-fail { background: var(--danger-bg); color: var(--danger-fg); }
+.ps-retry-status.is-ok   { background: var(--success-bg); color: var(--success-fg); }
+.ps-retry-reason { color: var(--text-2); }
+.ps-retry-dt     { color: var(--text-3); }
+.ps-retry-note   { margin-top: 4px; font-size: 11px; color: var(--text-3); }
+
+/* Todo detail */
+.plan-step-todo { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.ps-todo-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  font-size: 11.5px;
+}
+.ps-todo-box {
+  width: 14px;
+  height: 14px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--status-success);
+  font-weight: 700;
+}
+.ps-todo-item.is-done { color: var(--text-3); }
+.ps-todo-item.is-done .ps-todo-text { text-decoration: line-through; }
+.ps-todo-item.is-done .ps-todo-box { background: var(--success-bg); border-color: var(--success-border-2); }
+.ps-todo-item.is-active .ps-todo-box { border-color: var(--brand); }
+.ps-todo-item.is-active .ps-todo-text { font-weight: 500; color: var(--text-1); }
+.ps-todo-spin {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--brand);
+  animation: vpulse 1.4s ease-in-out infinite;
+}
+@keyframes vpulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50%       { opacity: 1;   transform: scale(1.0); }
+}
+.ps-todo-text { flex: 1; }
+.ps-todo-note { color: var(--text-3); font-size: 10px; }
+
+/* Websearch detail */
+.plan-step-web-list { display: flex; flex-direction: column; gap: 3px; }
+.ps-web-row {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  gap: 8px;
+  padding: 3px 8px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  align-items: center;
+  font-size: 11px;
+}
+.ps-web-fav  { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.ps-web-title { color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-web-host  { color: var(--text-3); font-size: 10px; }
+
+/* Approval detail */
+.plan-step-approval {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 1.5px solid var(--status-warning);
+  padding-left: 8px;
+}
+.ps-approval-actions { display: flex; gap: 6px; margin-top: 2px; }
+.ps-approval-btn {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  border: 0.5px solid var(--border-strong);
+  cursor: pointer;
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+.ps-approval-btn.is-allow { border-color: var(--success-border-2); color: var(--success-fg); }
+.ps-approval-btn.is-deny  { border-color: var(--danger-border); color: var(--danger-fg); }
+.ps-approval-submitted { font-size: 11px; color: var(--text-3); font-style: italic; }
+
+/* SubagentPanel — sub-agent stub (Linear B&W: neutral border + fill, kept in sync with states.css) */
+.sub-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 6px 10px;
+  border-left: 1.5px solid var(--border-strong);
+  background: var(--fill-1);
+  border-radius: 0 4px 4px 0;
+}
+.sub-agent.is-running { border-left-color: var(--brand); background: var(--brand-subtle); }
+.sub-agent.is-error   { border-left-color: var(--status-danger); background: var(--danger-bg-soft); }
+
+.sub-agent-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.sub-agent-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-foreground);
+  font-size: 9.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.sub-agent.is-running .sub-agent-avatar {
+  background: var(--brand-active);
+}
+.sub-agent-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text-1);
+}
+.sub-agent-task {
+  color: var(--text-2);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sub-agent-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--success-bg);
+  color: var(--success-fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sub-agent-status.is-running { background: var(--brand-subtle); color: var(--brand-active); }
+.sub-agent-status.is-error   { background: var(--danger-bg); color: var(--danger-fg); }
+.sas-spin {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 1.2px solid currentColor;
+  border-right-color: transparent;
+  animation: vspin 0.8s linear infinite;
+}
+
+/* ─── Dark mode overrides ────────────────────────────────────── */
+[data-theme="dark"] .plan-step-detail .ps-pre {
+  background: var(--code-bg);
+  color: var(--text-2);
+}
+
+[data-theme="dark"] .turn-plan-body {
+  border-left-color: var(--border-strong);
+}

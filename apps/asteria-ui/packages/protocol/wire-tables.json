@@ -1,0 +1,78 @@
+{
+  "aliases": {
+    "workflow.sdk.reasoning_delta": "reasoning.delta",
+    "workflow.sdk.reasoning_done": "reasoning.done",
+    "workflow.sdk.tool_input_available": "tool.input-available",
+    "workflow.sdk.tool_output_available": "tool.output-available",
+    "workflow.sdk.tool_output_error": "tool.output-error",
+    "workflow.sdk.awaiting_approval": "tool.ask"
+  },
+  "lift_keys": {
+    "reasoning.delta": [
+      "text",
+      "itemId"
+    ],
+    "reasoning.done": [
+      "text",
+      "itemId"
+    ],
+    "tool.ask": [
+      "callId",
+      "tool",
+      "input",
+      "diff"
+    ],
+    "tool.input-available": [
+      "callId",
+      "name",
+      "input"
+    ],
+    "tool.output-available": [
+      "callId",
+      "name",
+      "input",
+      "output",
+      "durationMs"
+    ],
+    "tool.output-error": [
+      "callId",
+      "name",
+      "input",
+      "errorText",
+      "durationMs"
+    ],
+    "workflow.sdk.text_delta": [
+      "text"
+    ],
+    "workflow.sdk.completed": [
+      "finalText"
+    ]
+  },
+  "streamable": [
+    "workflow.created",
+    "workflow.sdk.text_delta",
+    "workflow.sdk.reasoning_delta",
+    "workflow.sdk.reasoning_done",
+    "workflow.sdk.tool_input_available",
+    "workflow.sdk.tool_output_available",
+    "workflow.sdk.tool_output_error",
+    "workflow.sdk.awaiting_approval",
+    "workflow.sdk.guardrail_triggered",
+    "workflow.sdk.lifecycle",
+    "workflow.approval.user_decision",
+    "workflow.context.built",
+    "workflow.feedback.recorded",
+    "workflow.reflection.recorded",
+    "workflow.artifact.created",
+    "workflow.agent.handoff",
+    "workflow.skill.active_changed",
+    "workflow.todo.updated",
+    "workflow.sdk.completed",
+    "workflow.sdk.failed",
+    "workflow.cancelled",
+    "workflow.recoverable",
+    "workflow.runtime.subagent.started",
+    "workflow.runtime.subagent.completed",
+    "workflow.fake.completed"
+  ]
+}

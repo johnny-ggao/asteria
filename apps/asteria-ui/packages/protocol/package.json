@@ -1,0 +1,28 @@
+{
+  "name": "@vulture/protocol",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "bun test src",
+    "openapi": "uv run --directory ../../apps/backend vulture-export-openapi && bun src/openapi/generate.ts",
+    "openapi:check": "uv run --directory ../../apps/backend vulture-export-openapi --check && bun src/openapi/generate.ts --check",
+    "wire-tables": "bun scripts/export-wire-tables.ts",
+    "wire-tables:check": "bun scripts/export-wire-tables.ts --check",
+    "wire-contract": "bun scripts/export-wire-contract.ts",
+    "wire-contract:check": "bun scripts/export-wire-contract.ts --check",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.0.0",
+    "@vulture/common": "workspace:*",
+    "@vulture/im-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.13",
+    "hono": "^4.12.18",
+    "hono-openapi": "^1.3.0",
+    "typescript": "^5.8.0"
+  }
+}

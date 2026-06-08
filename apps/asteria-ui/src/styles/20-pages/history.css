@@ -1,0 +1,224 @@
+/**
+ * apps/frontend/src/styles/20-pages/history.css
+ *
+ * 1:1 rewrite from design /tmp/vulture-design-AAuv/vulture/project/shared/pages.css
+ *   L2289-2428 (History page rail + main feed)
+ *   L2765-2796 (History strip / row)
+ *
+ * Phase 6 D-01 (one-shot rewrite) + D-05 (.hist-card-mark neutral token-driven).
+ * Last rewritten: 2026-05-28 per Phase 6 PLAN 06-05.
+ *
+ * Overrides on design source:
+ *   .hist-card-mark — D-05: neutral token-driven (var(--fill-2) bg, var(--text-2) fg,
+ *     0.5px var(--border) border) replaces design's `color: white` + inset hairline.
+ *   .hist-avatar   — symmetric D-05 override for the strip-row variant.
+ *   .hist-card-agent — neutral var(--text-2) fallback (Plan 06-10 drops inline chip color).
+ *
+ * Container surfaces let tokens-linear.css cascade dark-theme values — no
+ * `:root[data-theme="dark"] .hist-*` overrides here (D-01a).
+ */
+
+/* ===== History page (rail + main feed) — design L2289-2428 ===== */
+.hist-shell {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 0;
+}
+.hist-rail {
+  border-right: 0.5px solid var(--border);
+  padding: var(--page-content-offset-top) 14px 14px;
+  display: flex; flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  background: var(--fill-1);
+}
+/* .hist-rail-search base lives in unified .search-input block; only width override here. */
+.hist-rail-search { width: 100%; padding: 6px 10px; }
+.hist-rail-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  color: var(--text-1);
+  font-size: 12.5px;
+}
+.hist-rail-search input::placeholder { color: var(--text-3); }
+
+.hist-rail-section { display: flex; flex-direction: column; gap: 1px; }
+.hist-rail-h {
+  font-size: 10px; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  padding: 0 8px 6px;
+}
+.hist-rail-item {
+  display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  background: transparent; border: 0; cursor: pointer;
+  border-radius: 6px;
+  font-size: 12.5px; color: var(--text-2);
+  text-align: left;
+}
+.hist-rail-item:hover { background: var(--surface); color: var(--text-1); }
+.hist-rail-item.is-active {
+  background: var(--surface); color: var(--text-1);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 0.5px var(--border);
+}
+.hist-rail-item svg { color: var(--text-3); }
+.hist-rail-item.is-active svg { color: var(--brand); }
+.hist-rail-dot { width: 8px; height: 8px; border-radius: 50%; }
+.hist-rail-n { font-size: 10.5px; color: var(--text-3); font-feature-settings: 'tnum'; }
+.hist-rail-foot {
+  margin-top: auto;
+  font-size: 10.5px; color: var(--text-3);
+  line-height: 1.6;
+  padding: 8px;
+  border-top: 0.5px solid var(--border);
+}
+
+.hist-main {
+  overflow-y: auto;
+  padding: var(--page-content-offset-top) var(--s-8) var(--s-10);
+  display: flex; flex-direction: column;
+}
+.hist-main-h {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 36px;
+  gap: 12px;
+}
+.hist-main-actions { display: inline-flex; align-items: center; gap: 10px; }
+
+.hist-section { margin-bottom: 22px; }
+.hist-section-h { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.hist-section-l {
+  font-size: 11px; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  font-weight: 600;
+}
+.hist-section-rule { flex: 1; height: 0.5px; background: var(--border); }
+.hist-section-n {
+  font-size: 10.5px; color: var(--text-3);
+  font-feature-settings: 'tnum';
+  padding: 1px 7px;
+  background: var(--fill-1);
+  border-radius: 9px;
+}
+
+.hist-cards { display: flex; flex-direction: column; gap: 8px; }
+.hist-card {
+  display: grid;
+  grid-template-columns: 56px 36px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  align-items: start;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 120ms, box-shadow 120ms, transform 120ms;
+}
+.hist-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-rest); transform: translateX(2px); }
+
+.hist-card-time {
+  font-size: 11px; color: var(--text-3);
+  padding-top: 4px;
+  text-align: right;
+  font-feature-settings: 'tnum';
+}
+/* D-05 OVERRIDE: token-driven neutral mark replaces design's `color: white` +
+   `inset 0 0 0 0.5px rgba(0,0,0,0.10)`. PageHistory.tsx (Plan 06-10) drops the
+   inline gradient bg that previously required a white-on-tint scheme. */
+.hist-card-mark {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: var(--fill-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 0.5px solid var(--border);
+}
+.hist-card-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hist-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hist-card-title {
+  font-size: 13.5px; font-weight: 500; color: var(--text-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: -0.005em;
+}
+.hist-card-flags { display: inline-flex; gap: 4px; flex-shrink: 0; }
+.hist-card-flags .chip { padding: 1px 7px; font-size: 10.5px; gap: 3px; }
+.hist-card-preview {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hist-card-foot {
+  display: inline-flex; gap: 6px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  margin-top: 4px;
+}
+/* D-05 OVERRIDE: neutral fallback for monochrome chip cap. */
+.hist-card-agent { color: var(--text-2); font-weight: 500; }
+
+.hist-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 80px 20px;
+  color: var(--text-2);
+  text-align: center;
+}
+.hist-empty-mark {
+  font-size: 36px; color: var(--text-3);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+/* ===== History strip / row — design L2765-2796 ===== */
+.hist-strip {
+  display: flex;
+  margin: 0 var(--s-8) var(--s-3);
+  padding: 8px 14px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  gap: 28px;
+  background: var(--surface);
+}
+.hist-stat { display: inline-flex; align-items: baseline; gap: 6px; }
+.hist-stat-l { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; }
+.hist-stat-n { font-size: 16px; font-weight: 600; font-feature-settings: 'tnum'; }
+
+.hist-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s-8) var(--s-6); }
+.hist-group { margin-bottom: var(--s-5); }
+.hist-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-3); padding: 0 4px 6px; }
+.hist-list { display: flex; flex-direction: column; gap: 2px; }
+.hist-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: var(--density-row-y) 12px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 120ms;
+  text-decoration: none; color: inherit;
+}
+.hist-row:hover { background: var(--fill-1); }
+/* D-05 OVERRIDE applied symmetrically to .hist-avatar. */
+.hist-avatar {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: grid; place-items: center;
+  background: var(--fill-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 700;
+  flex-shrink: 0;
+  border: 0.5px solid var(--border);
+  letter-spacing: 0.04em;
+}
+.hist-row-top { display: inline-flex; align-items: center; gap: 8px; }
+.hist-title { font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56ch; }
+.hist-preview { font-size: 11.5px; color: var(--text-3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64ch; }
+.hist-meta { display: inline-flex; gap: 6px; font-size: 11px; color: var(--text-3); flex-shrink: 0; }

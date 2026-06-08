@@ -1,0 +1,422 @@
+/* =============================================================
+ * apps/frontend/src/styles/10-conv/structure.css
+ *
+ * Slice 1: Conv structural skeleton layout rules.
+ * resolve-on-port: cascade-source list (in order):
+ *   tokens.css → tokens-tight.css → pages.css → conv-extra.css
+ *   → conv-extra-2.css → conv-extra-3.css → conv-extra-4.css
+ *   → tokens-macos.css
+ *
+ * Resolved for locked TWEAK_DEFAULTS:
+ *   density=compact, accent=warm, sidebar=glass, theme=light,
+ *   card=bordered, monoTags=on, convRail=on, convState=normal
+ *
+ * Only classes used by Slice 1 components are present here.
+ * Dead appearance-variant selectors stripped (no !important,
+ * no [data-shell]/[data-card=recessed]/[data-accent=muted|quiet]/
+ * [data-sidebar=solid|rail] selectors).
+ *
+ * Live app-state rules preserved:
+ *   - [data-theme="dark"] for dark mode
+ *   - .conv-layout.rail-open / .rail-closed for drawer state
+ * ============================================================= */
+
+/* ─── Topbar ─────────────────────────────────────────────────── */
+.conv-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.conv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  gap: 12px;
+  border-bottom: 0.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .conv-topbar {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.conv-topbar-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.conv-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  letter-spacing: -0.005em;
+}
+
+.conv-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* ─── Icon buttons (base from tokens.css; conv-specific only) ── */
+.btn-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.btn-icon:hover {
+  background: var(--fill-1);
+}
+
+.conv-rail-toggle.is-on,
+.conv-context-toggle.is-on {
+  background: transparent;
+  color: var(--text-1);
+  box-shadow: none;
+}
+
+/* ─── Conv layout — main region ──────────────────────────────── */
+/* Last-winning value: conv-extra.css overrides pages.css */
+.conv-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  /* conv-extra.css: absolute positioning for the rail overlay */
+  position: relative;
+}
+
+.conv-page.is-empty-conv .conv-layout {
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+  margin-top: auto;
+}
+
+.conv-page.is-empty-conv .conv-stream {
+  justify-content: flex-end;
+  overflow: visible;
+  padding-bottom: 8px;
+}
+
+.conv-page.is-empty-conv > .conv-stream {
+  margin-top: auto;
+}
+
+.conv-page.is-empty-conv .conv-layout > .conv-stream {
+  height: auto;
+}
+
+.conv-page.is-empty-conv .conv-stream-inner {
+  align-items: center;
+}
+
+.conv-page.is-empty-conv .composer-wrap {
+  flex: 0 0 auto;
+  padding-top: 28px;
+  padding-bottom: 0;
+  margin-bottom: auto;
+  transform: translateY(0);
+  transition: transform 260ms ease, padding 260ms ease;
+}
+
+.conv-page:not(.is-empty-conv) .composer-wrap {
+  transition: transform 260ms ease, padding 260ms ease;
+}
+
+/* Scrollable message stream (conv-extra.css wins; 16px 28px padding) */
+.conv-layout > .conv-stream {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* prevent inner scroll chaining to document rubber-band */
+  padding: 16px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Inner container — max-width 740px, stream gap from density token */
+.conv-layout > .conv-stream > .conv-stream-inner {
+  width: 100%;
+  max-width: 740px;
+  display: flex;
+  flex-direction: column;
+  /* density=compact → --density-stream-gap: 14px
+     (set on .app-window[data-density="compact"] in tokens-tight.css) */
+  gap: var(--density-stream-gap, 14px);
+}
+
+/* rail-open: blur underlying stream (conv-extra.css) */
+.conv-layout.rail-open > .conv-stream {
+  transition: filter 220ms, opacity 220ms;
+  filter: blur(0.6px);
+  opacity: 0.86;
+}
+
+.conv-layout.rail-closed > .conv-stream {
+  transition: filter 220ms, opacity 220ms;
+  filter: none;
+  opacity: 1;
+}
+
+/* ─── Message row ────────────────────────────────────────────── */
+/* pages.css base; conv-extra-4.css overrides is-user align */
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* chat6 hard rule: ALL messages left-aligned.
+ * conv-extra-4.css (last in cascade) sets align-items: flex-start
+ * for .msg-row.is-user, overriding pages.css flex-end.
+ * This is the single source of truth in this file. */
+.msg-row.is-user {
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 2px;
+  padding-bottom: 38px; /* conv-extra-4.css final value (line 158 overrides line 8) */
+}
+
+.msg-row.is-assist {
+  align-items: flex-start;
+}
+
+/* msg-col: full width flex column */
+.msg-row .msg-col {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* user col: also left-align items (conv-extra-4.css line 9) */
+.msg-row.is-user .msg-col {
+  align-items: flex-start;
+}
+
+/* ─── Message head (avatar + name) ─────────────────────────── */
+.msg-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+/* user head: tight to bubble, left-aligned (conv-extra-4.css) */
+.msg-row.is-user .msg-head {
+  padding-bottom: 1px;
+}
+
+.msg-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: white;
+}
+
+.msg-avatar-user {
+  background: var(--brand);
+  color: var(--brand-foreground);
+}
+
+.msg-avatar-assist {
+  background: var(--brand-active);
+  color: var(--brand-foreground);
+  font-size: 9px;
+}
+
+.msg-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ─── User bubble ─────────────────────────────────────────── */
+.msg-user-wrap {
+  width: 100%;
+  position: relative;
+  display: inline-flex;
+}
+
+.msg-user {
+  /* pages.css: align-self: flex-end; but conv-extra-4.css makes row flex-start
+   * so effective position is left. Keep align-self: flex-start to be explicit. */
+  align-self: flex-start;
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 14px 14px 5px 14px;
+  background: var(--user-bubble);
+  font-size: var(--t-md);
+  line-height: 1.55;
+  box-shadow: var(--shadow-rest);
+}
+
+.msg-user-text {
+  font-size: var(--t-md);
+  line-height: 1.55;
+}
+
+.msg-user-meta {
+  font-size: 10.5px;
+  color: var(--text-3);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  align-self: flex-start;
+  /* conv-extra-4.css: fade on hover */
+  transition: opacity 120ms;
+}
+
+.msg-row.is-user:hover .msg-user-meta {
+  opacity: 0;
+}
+
+/* ─── Assistant message ──────────────────────────────────── */
+.msg-assist-wrap {
+  width: 100%;
+}
+
+.msg-assist {
+  position: relative;
+  padding-left: 0;
+  width: 100%;
+}
+
+.msg-assist-body {
+  font-size: var(--t-base);
+  line-height: 1.6;
+  color: var(--text-1);
+  width: 100%;
+}
+
+.msg-assist-body p {
+  margin: 0 0 8px;
+}
+
+.msg-assist-body p:last-child {
+  margin-bottom: 0;
+}
+
+.msg-assist-body code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 0.5px solid var(--border);
+}
+
+/* ─── Plan fold stub (turn-plan) ────────────────────────── */
+/* Structural rules only; detailed styles come in S2 */
+.turn-plan {
+  margin: 2px 0 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.turn-plan-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 6px 2px 2px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--text-2);
+  text-align: left;
+  border-radius: 4px;
+  transition: color 120ms, background 120ms;
+  white-space: normal;
+}
+
+.turn-plan-head:hover {
+  color: var(--text-1);
+  background: var(--fill-1);
+}
+
+.turn-plan-icon {
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--status-success);
+  opacity: 0.85;
+}
+
+.turn-plan-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  min-width: 0;
+}
+
+.turn-plan-meta {
+  color: var(--text-2);
+  font-size: 11.5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.turn-plan-meta .d {
+  opacity: 0.45;
+  padding: 0 2px;
+}
+
+.turn-plan-meta .meta-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+/* gap-closure #3+#4: duration meta visual elevation - icon + container so
+ * 7.3s / 16.2s reads as a distinct token in the plan summary line. */
+.turn-plan-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--text-1);
+}
+
+.turn-plan-duration svg {
+  color: var(--text-2);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+/* ─── Conv rail placeholder ─────────────────────────────── */
+/* Real FileExplorer rail fills this in S4a */
+.conv-rail-placeholder {
+  flex: 0 0 300px;
+  border-left: 0.5px solid var(--border);
+  background: var(--surface);
+}

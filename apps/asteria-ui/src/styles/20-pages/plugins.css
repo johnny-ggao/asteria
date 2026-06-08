@@ -1,0 +1,259 @@
+/**
+ * apps/frontend/src/styles/20-pages/plugins.css
+ * Plugins hub (skills tab + plugin card grid).
+ */
+
+.plugins-page {
+  position: relative;
+  height: 100%;
+  overflow: hidden auto;
+}
+
+/* Child selector beats later .conn-tabs from connections/skills (padding was reset to 0). */
+.plugins-page > .plugins-page-tabs {
+  margin-top: var(--page-content-offset-top);
+  margin-bottom: 18px;
+}
+
+.plugins-page-tab-skills > .plugins-page-tabs {
+  margin-bottom: 12px;
+}
+
+.plugins-grid {
+  margin: 0 var(--s-8) 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.plugin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+}
+
+.plugin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plugin-card-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--fill-1);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.plugin-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.plugin-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.plugin-card-version {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* Enabled chip is interactive in the live page — reset button chrome over .chip. */
+.plugin-toggle {
+  appearance: none;
+  border: 0.5px solid var(--border);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.plugin-toggle:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.plugin-card-error {
+  border-color: oklch(0.62 0.19 25 / 0.5);
+}
+
+.plugin-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.plugin-card-contribs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.plugin-contrib {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--fill-1);
+  color: var(--text-3);
+}
+
+.plugins-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 48px var(--s-8);
+  padding: 32px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.plugins-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.plugins-empty-hint {
+  margin: 0;
+  max-width: 420px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.plugins-empty-hint code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--fill-1);
+  font-size: 11px;
+}
+
+/* Cards open a read-only detail modal on click (toggle stops propagation). */
+.plugin-card {
+  cursor: pointer;
+}
+
+.plugin-detail-group {
+  margin-bottom: 12px;
+}
+
+.plugin-detail-group:last-child {
+  margin-bottom: 0;
+}
+
+.plugin-detail-group-label {
+  margin-bottom: 5px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.plugin-detail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.plugin-detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plugin-detail-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.plugin-detail-error {
+  font-size: 12px;
+  color: oklch(0.62 0.19 25);
+}
+
+.pdraw-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.skills-page-embedded {
+  height: auto;
+  overflow: visible;
+}
+
+.skills-page-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 var(--s-8) 12px;
+  flex-wrap: wrap;
+}
+
+.skills-page-embedded-sub {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Install / uninstall affordances (ADR-0015 D9). */
+.plugins-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 var(--s-8) 12px;
+}
+
+.plugins-action-error {
+  margin: 0 var(--s-8) 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 0.5px solid oklch(0.62 0.19 25 / 0.5);
+  background: oklch(0.62 0.19 25 / 0.08);
+  font-size: 12px;
+  color: oklch(0.62 0.19 25);
+}
+
+/* Danger button follows .btn-primary's !important convention to beat base .btn. */
+.btn-danger {
+  color: oklch(0.62 0.19 25) !important;
+  border-color: oklch(0.62 0.19 25 / 0.5) !important;
+}
+
+.btn-danger:hover {
+  background: oklch(0.62 0.19 25 / 0.1) !important;
+}
+
+.pdraw-foot-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdraw-foot-warn {
+  font-size: 12px;
+  color: var(--text-2);
+}

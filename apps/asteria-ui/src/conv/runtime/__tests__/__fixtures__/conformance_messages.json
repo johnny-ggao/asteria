@@ -1,0 +1,38 @@
+[
+  {
+    "type": "text",
+    "text": "Sure, let's start the subagent."
+  },
+  {
+    "type": "reasoning",
+    "text": "Thinking stage 1: need to delegate the task."
+  },
+  {
+    "type": "subagent",
+    "subRunId": "subrun-abc-1",
+    "agent": "vulture-ui-engineer",
+    "task": "refactor the settings screen layout",
+    "status": "done",
+    "durationMs": 2300,
+    "finalNote": "layout refactored with zero style regression"
+  },
+  {
+    "type": "reasoning",
+    "text": "Thinking stage 2: now checking if we need tool execution."
+  },
+  {
+    "type": "tool-call",
+    "callId": "call-tool-xyz-1",
+    "name": "writeFile",
+    "input": {
+      "path": "src/settings.tsx",
+      "content": "// modified"
+    },
+    "output": "Success",
+    "state": "output-available"
+  },
+  {
+    "type": "text",
+    "text": "Everything is completed successfully!"
+  }
+]

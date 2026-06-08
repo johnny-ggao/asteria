@@ -1,0 +1,273 @@
+/**
+ * apps/frontend/src/styles/20-pages/skills.css
+ *
+ * 1:1 rewrite from design /tmp/vulture-design-AAuv/vulture/project/shared/pages.css L2097-2287
+ * (Skills page + Skill detail modal + Markdown body).
+ *
+ * Supporting selectors (conn-tabs / amod / pdraw-* / set2-auth-tag) sourced from
+ * the same design file (L309-346, L1334-1366, L1462-1563, L1566-1622) and converged to Linear B&W:
+ *   - no blur filter on scrim (D-01c) — solid rgba only
+ *   - hairline lift via var(--shadow-rest) instead of multi-px drop shadow
+ *   - no warm hue tokens; container surfaces let tokens-linear.css cascade (D-01a)
+ *   - PageSkills.tsx markup unchanged (D-01b)
+ *
+ * URL install dialog (.amod-url-install) and uninstall-confirm scope have no design-source
+ * counterpart and were kept from the prior file with Linear B&W convergence applied.
+ *
+ * Phase 6 D-01 (one-shot rewrite). Last rewritten: 2026-05-28 per PLAN 06-06.
+ */
+
+/* ===== Skills page shell ===== */
+.skills-page {
+  position: relative;
+  height: 100%;
+  overflow: hidden auto;
+}
+
+.skills-page-header {
+  align-items: flex-end;
+}
+
+.skills-page-banner {
+  margin: 0 var(--s-8) var(--s-3);
+  font-size: var(--t-sm);
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.skills-page-banner-error {
+  color: var(--danger);
+}
+
+/* ===== conn-tabs (shared) ===== */
+.conn-tabs {
+  margin: 0 var(--s-8);
+  display: flex; gap: 2px;
+  padding: 0 0 14px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 18px;
+}
+.conn-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: transparent; border: 0; cursor: pointer;
+  border-radius: 7px;
+  font-size: 13px; color: var(--text-2);
+  position: relative; font-family: inherit;
+}
+.conn-tab:hover { background: var(--fill-1); color: var(--text-1); }
+.conn-tab.is-active { color: var(--text-1); font-weight: 500; }
+.conn-tab.is-active::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -14.5px;
+  height: 2px; background: var(--brand); border-radius: 1px;
+}
+.conn-tab-n {
+  display: inline-grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  font-size: 10.5px; font-feature-settings: "tnum";
+  background: var(--fill-1); border-radius: 9px; color: var(--text-3);
+}
+.conn-tab.is-active .conn-tab-n { background: var(--brand-subtle); color: var(--brand-active); }
+
+/* ===== meta-mono utility ===== */
+.meta-mono { font-family: var(--font-mono); }
+
+/* ===== Skills page (design L2097-2287) ===== */
+.skill-list {
+  margin: 0 var(--s-8); padding-bottom: 32px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.skill-row {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center; gap: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer; text-align: left;
+  transition: border-color 120ms, box-shadow 120ms, background 120ms;
+}
+.skill-row:hover { border-color: var(--border-strong); box-shadow: var(--shadow-rest); background: var(--surface); }
+.skill-row-glyph {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 8px; background: var(--fill-1);
+  font-weight: 700; font-size: 15px;
+}
+.skill-row-main { min-width: 0; }
+.skill-row-head { display: flex; align-items: baseline; gap: 10px; }
+.skill-row-name { font-size: 13.5px; font-weight: 600; color: var(--text-1); letter-spacing: -0.01em; }
+.skill-row-cat { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.skill-row-desc {
+  font-size: 12.5px; color: var(--text-2); line-height: 1.45; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.skill-row-uninstall {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px;
+  font-size: var(--t-xs); font-family: inherit;
+  color: var(--text-3); background: transparent;
+  border: 0.5px solid var(--border); border-radius: var(--r-sm);
+  cursor: pointer; opacity: 0;
+  transition: opacity 120ms, color 120ms, border-color 120ms, background 120ms;
+}
+.skill-row:hover .skill-row-uninstall { opacity: 1; }
+.skill-row-uninstall:hover { color: var(--danger-fg); border-color: var(--danger-border-2); background: var(--danger-bg-soft); }
+.skill-row-uninstall.is-muted { opacity: 0.55; }
+.skill-row-uninstall.is-muted:hover { color: var(--text-3); border-color: var(--border); background: transparent; }
+
+/* ===== Skill detail modal — base scope (Linear B&W convergence of L1566-1614) ===== */
+.amod-scrim { position: absolute; inset: 0; background: var(--fill-1); z-index: 50; }
+.amod {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(640px, calc(100% - 48px));
+  max-height: min(680px, calc(100% - 48px));
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-rest);
+  display: flex; flex-direction: column;
+  z-index: 51; overflow: hidden;
+  animation: amod-in 180ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes amod-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Skill-specific sizing (design L2180-2192) */
+.amod-skill { width: min(640px, calc(100% - 48px)); max-height: min(720px, calc(100% - 48px)); }
+.amod-skill .pdraw-h-name { display: inline-flex; align-items: center; gap: 8px; }
+.amod-skill .pdraw-h-sub { color: var(--text-2); font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+
+/* Modal chrome overrides (drawer-shared) */
+.amod .pdraw-h { padding: 16px 20px; }
+.amod .pdraw-body { flex: 1; overflow-y: auto; padding: 0; }
+.amod .pdraw-section { padding: 16px 20px; }
+.amod .pdraw-foot { padding: 12px 16px; }
+
+.amod-spin {
+  width: 12px; height: 12px;
+  border: 1.5px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; margin-right: 8px;
+}
+
+/* ===== pdraw drawer/modal skeleton (design L1462-1563) ===== */
+.pdraw-h {
+  display: grid; grid-template-columns: 44px 1fr auto;
+  gap: 12px; align-items: center;
+  padding: 18px 18px 16px;
+  border-bottom: 0.5px solid var(--border);
+}
+.pdraw-h-mark {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+}
+.pdraw-h-text { min-width: 0; }
+.pdraw-h-name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.pdraw-h-sub { font-size: 11.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.pdraw-body { flex: 1; overflow-y: auto; padding: 4px 0 24px; }
+.pdraw-section { padding: 18px 22px; border-bottom: 0.5px solid var(--border); }
+.pdraw-section:last-child { border-bottom: 0; }
+.pdraw-section-h { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pdraw-section-title { font-size: 13px; font-weight: 600; margin: 0; }
+.pdraw-section-sub { font-size: 11.5px; color: var(--text-3); margin: 2px 0 0; }
+.pdraw-section-body { display: flex; flex-direction: column; gap: 10px; }
+.pdraw-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 0.5px solid var(--border); }
+.pdraw-danger { color: var(--danger-fg); }
+
+/* set2-auth-tag (design L1486-1495) */
+.set2-auth-tag {
+  font-size: 10px; padding: 1px 6px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-3); font-weight: 400; letter-spacing: 0.04em;
+}
+
+/* ===== Skill uninstall affordances ===== */
+.skill-detail-foot .skill-uninstall-hint { font-size: 12px; color: var(--text-3); max-width: 280px; line-height: 1.45; }
+.amod-uninstall-confirm .skill-uninstall-mark { background: var(--danger-bg); color: var(--danger-fg); }
+.amod-uninstall-confirm .skill-uninstall-copy {
+  margin: 0; padding: 18px 20px 20px;
+  font-size: 13px; line-height: 1.55; color: var(--text-2);
+}
+
+/* ===== URL install dialog — compact centered modal ===== */
+.amod-url-install { width: min(480px, calc(100% - 40px)); max-height: min(440px, calc(100% - 40px)); }
+.amod-url-install .pdraw-h { padding: 16px 18px; border-bottom: 0.5px solid var(--border); }
+.amod-url-install .pdraw-h-add { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+.amod-url-install .url-install-mark {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: var(--brand-subtle); color: var(--brand-active);
+}
+.amod-url-install .pdraw-h-sub { color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
+.amod-url-install .pdraw-body { padding: 0; }
+.amod-url-install .url-install-section { padding: 18px 20px 20px; border-bottom: 0; }
+.amod-url-install .pdraw-section-h { margin-bottom: 14px; }
+.amod-url-install .url-install-fields { gap: 14px; }
+.amod-url-install .url-install-field { display: flex; flex-direction: column; gap: 8px; }
+.amod-url-install .url-install-label { font-size: 12.5px; font-weight: 600; color: var(--text-1); }
+.amod-url-install .url-install-input { font-size: 12.5px; padding: 9px 12px; border-radius: 8px; }
+.amod-url-install .url-install-notes {
+  list-style: none; margin: 0; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--fill-1); border: 0.5px solid var(--border); border-radius: 8px;
+  font-size: 12px; line-height: 1.5; color: var(--text-2);
+}
+.amod-url-install .url-install-notes li { position: relative; padding-left: 14px; }
+.amod-url-install .url-install-notes li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text-3); transform: translateY(-50%);
+}
+.amod-url-install .url-install-foot { padding: 12px 18px; background: var(--fill-1); }
+.amod-url-install .url-install-foot .btn-primary { min-width: 108px; }
+.amod-url-install .url-install-foot .btn-primary:disabled { opacity: 0.55; }
+
+/* ===== Markdown body (design L2194-2287) ===== */
+.md-body {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+  color: var(--text-1); overflow: hidden;
+}
+.md-frontmatter {
+  background: var(--fill-1);
+  border-bottom: 0.5px solid var(--border);
+  padding: 8px 14px;
+  display: grid; grid-template-columns: max-content 1fr;
+  column-gap: 16px; row-gap: 4px;
+  font-size: 11.5px;
+}
+.md-fm-row { display: contents; }
+.md-fm-key { color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; align-self: center; }
+.md-fm-val { color: var(--text-1); font-size: 11.5px; }
+.md-fm-line { display: none; }
+.md-content { padding: 14px; }
+.md-h2 { color: var(--text-1); font-weight: 600; font-size: 12.5px; margin: 12px 0 4px; }
+.md-h2:first-child { margin-top: 0; }
+.md-p { color: var(--text-2); margin: 0 0 8px; line-height: 1.6; }
+.md-p:last-child { margin-bottom: 0; }
+.md-code { background: var(--fill-1); padding: 1px 6px; border-radius: 3px; font-size: 11.5px; color: var(--text-1); }
+.md-ol, .md-ul { margin: 0 0 10px; padding-left: 0; list-style: none; }
+.md-ol { counter-reset: md-li; }
+.md-ol li, .md-ul li {
+  position: relative; padding-left: 22px;
+  color: var(--text-2); margin-bottom: 4px; line-height: 1.6;
+}
+.md-ol li::before { counter-increment: md-li; content: counter(md-li) "."; position: absolute; left: 0; font-weight: 600; color: var(--brand-active); }
+.md-ul li::before { content: "·"; position: absolute; left: 6px; color: var(--text-3); font-weight: 700; }
+.md-quote {
+  margin: 0 0 10px; padding: 8px 12px;
+  background: var(--warning-bg);
+  border-left: 2px solid var(--warning-border-2);
+  border-radius: 4px;
+  color: var(--warning-fg);
+  font-size: 11.5px; font-family: var(--font-sans); line-height: 1.55;
+}

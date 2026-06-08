@@ -1,0 +1,323 @@
+/* ============================================================
+ * D-10 — /context 诊断面板 (read-only)
+ *
+ * Binding contract: 21-UI-SPEC.md.
+ *   - Neutral surface palette only; accent (--brand / --status-warning)
+ *     reserved EXCLUSIVELY for the budget-meter fill.
+ *   - Spacing in multiples of 4 (xs 4 / sm 8 / md 16 / lg 24).
+ *   - Radius reuses --radius-sm (chips/rows) + --radius-md (section cards).
+ *   - Typography: Heading 16/600, Section title 12/600 label, Body 14/400,
+ *     Numeric 13/400 --font-mono.
+ *   - No new tokens, colors, or shadcn. All values are existing tokens.
+ * ============================================================ */
+
+.context-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--background);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+
+.context-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.context-panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-1);
+}
+
+.context-panel-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.context-panel-refresh:hover {
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+
+/* ── Sections ─────────────────────────────────────────────── */
+
+.context-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.context-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--fill-1);
+}
+
+.context-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+/* ── Summary (streamdown render-once) ─────────────────────── */
+
+.context-summary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.context-empty-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ── Budget meter (the ONLY accent-colored element) ───────── */
+
+.context-budget {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.context-budget-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.context-budget-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  transition: width 0.2s ease;
+}
+
+/* Over-budget state signal — accent switches to warning, not decoration. */
+.context-budget-track.over .context-budget-fill {
+  background: var(--status-warning);
+}
+
+.context-budget-stats {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+}
+
+.context-budget-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.context-budget-stat dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.context-budget-stat dd {
+  margin: 0;
+}
+
+/* ── Skill index ──────────────────────────────────────────── */
+
+.context-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.context-skill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.context-skill-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.context-skill-when {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* ── Retained turns ───────────────────────────────────────── */
+
+.context-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.context-stat-value {
+  font-size: 13px;
+}
+
+.context-stat-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ── Mono numerics ────────────────────────────────────────── */
+
+.context-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+
+/* ── Empty state ──────────────────────────────────────────── */
+
+.context-panel-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.context-empty-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-1);
+}
+
+.context-empty-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* ── Error state (inline only, no toast) ──────────────────── */
+
+.context-panel-error {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  border: 0.5px solid var(--danger-border);
+}
+
+.context-error-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--danger-fg);
+}
+
+.context-error-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px 8px;
+  border: 0.5px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--danger-fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.context-error-action:hover {
+  background: var(--danger-bg-soft);
+}
+
+/* ── Loading skeleton (neutral --fill-1 blocks) ───────────── */
+
+.context-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--fill-1);
+}
+
+.context-skeleton-row {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--fill-1);
+  animation: contextSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.context-skeleton-row:nth-child(2) {
+  width: 80%;
+}
+
+.context-skeleton-row:nth-child(3) {
+  width: 60%;
+}
+
+@keyframes contextSkeletonPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Inspector wrapper (single collapsible mount in the conv feature) ──
+ * A right-docked, read-only inspector surface keyed to the active
+ * conversation. Toggled from the topbar action bar; this is the only mount
+ * point — there is no new top-level route. Surface/border/shadow reuse
+ * existing tokens (no new tokens or colors). */
+.conv-context-inspector {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 360px;
+  max-width: 90vw;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 0.5px solid var(--border);
+  box-shadow: var(--shadow-popover);
+}

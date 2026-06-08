@@ -1,0 +1,725 @@
+/**
+ * apps/frontend/src/styles/20-pages/channels.css
+ *
+ * 1:1 rewrite from design /tmp/vulture-design-AAuv/vulture/project/shared/pages.css L2863-2922
+ * (channel drawer agent picker + QR block)
+ *
+ * Phase 7 D-01 (one-shot rewrite).
+ * Last rewritten: 2026-05-28 per Phase 7 PLAN 07-04.
+ *
+ * Linear B&W constraints (D-01c): NO blur filters on backdrop, NO multi-pixel
+ * box-shadow, NO warm accents or oklch warm hues. All surface, border, text,
+ * and fill tokens come via tokens-linear.css cascade.
+ *
+ * IMPORTANT: channels.css adds ONLY channels-specific rules that are NOT
+ * already defined in connections.css. The following are already loaded and
+ * must NOT be re-defined here:
+ *   .conn-summary / .conn-stat / .conn-stat-sep / .conn-search / .conn-tabs /
+ *   .conn-tab / .conn-grid / .conn-card / .pdraw* / .set2-auth-tag /
+ *   .chip-dot / .meta-mono / .chip / .chip-success / .chip-warning
+ *
+ * Boundary note: channels.css adds ONLY channels-specific rules NOT already
+ * defined in connections.css. MUST NOT re-define: .conn-summary / .conn-stat /
+ * .conn-stat-sep / .conn-search / .conn-tabs / .conn-tab / .conn-grid /
+ * .conn-card / .pdraw* (including .pdraw-test-row - owned by connections.css
+ * canonical owner, collected in 07-03) / .set2-auth-tag / .chip-dot /
+ * .meta-mono / .chip / .chip-success / .chip-warning.
+ */
+
+/* ===== PageChannels layout ===== */
+.chan-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Horizontal inset matches connections/plugins (.page-header / .conn-grid use var(--s-8)). */
+.chan-page-header {
+  padding-bottom: 16px;
+}
+
+.chan-page-tabs {
+  margin: 0 var(--s-8) 24px;
+  padding: 0 0 14px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+/* Pairings tab: tighter header rhythm, content reads as one panel */
+.chan-page-tab-pairings .chan-page-header {
+  padding-bottom: 8px;
+}
+
+/* ===== Embedded pairings panel (inside 消息渠道 tab) ===== */
+.chan-pairings-panel {
+  margin: 0 var(--s-8) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cancel .pair-wrap side margins — panel already has horizontal padding */
+.chan-pairings-panel .chan-pairings-body {
+  margin: 0;
+  padding: 0 0 32px;
+  width: 100%;
+  gap: 20px;
+}
+
+.chan-pairings-body .pair-section {
+  width: 100%;
+}
+
+.chan-pairings-body .pair-section-h {
+  margin-bottom: 4px;
+  padding: 0 2px;
+}
+
+.chan-pairings-body .pair-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--text-1);
+}
+
+.chan-pairings-body .pair-h-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  background: var(--fill-1);
+  border-radius: 10px;
+  color: var(--text-2);
+}
+
+.chan-pairings-body .pair-h-count-warn {
+  background: color-mix(in oklch, var(--warning) 12%, var(--fill-1));
+  color: var(--warning);
+}
+
+.chan-pairings-body .pair-empty-embedded,
+.chan-pairings-body .set2-list {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chan-pairings-body .pair-empty-embedded {
+  padding: 14px 16px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md, 10px);
+}
+
+.chan-page .chan-error {
+  margin: 0 var(--s-8) 12px;
+  font-size: 12.5px;
+  color: var(--status-danger-fg, var(--text-2));
+}
+
+.chan-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-bottom: 40px;
+}
+
+@media (max-width: 860px) {
+  .chan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Channel card — compact left-aligned layout ===== */
+.chan-page .conn-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chan-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.chan-card-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.chan-card-head-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chan-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chan-page .conn-card-name {
+  margin-top: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.chan-page .conn-card-desc {
+  flex: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.chan-page .conn-card-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.chan-card .chip {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.chan-card .conn-chip-off {
+  padding: 2px 8px;
+  background: var(--fill-2);
+  border: 0.5px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.chan-card-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  transition: border-color 120ms, background 120ms;
+}
+
+.chan-card-agent:hover {
+  background: var(--fill-1);
+  border-color: var(--border-strong);
+}
+
+.chan-card-actions {
+  padding: 0 16px 16px;
+  margin-top: auto;
+}
+
+.chan-card-actions .chan-card-cta {
+  width: 100%;
+  min-height: 34px;
+}
+
+.chan-card-meta.conn-card-foot {
+  margin-top: -4px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ===== Channel card: on-card agent row ===== */
+.chan-card-agent-l {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.chan-card-agent-val {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chan-card-agent-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  place-items: center;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.chan-card-agent-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conn-card.status-off .chan-card-agent-name {
+  color: var(--text-2);
+}
+
+.chan-card-agent-chev {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+.chan-card-agent:hover .chan-card-agent-chev {
+  color: var(--text-2);
+}
+
+/* WeChat bind QR modal */
+.amod:has(.chan-weixin-bind-modal) {
+  width: min(480px, calc(100% - 48px));
+  max-height: min(560px, calc(100% - 48px));
+}
+
+.chan-weixin-bind-modal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chan-weixin-bind-body {
+  padding: 14px 18px 18px;
+}
+
+.chan-weixin-bind-body .chan-qr-block {
+  margin: 0 auto;
+}
+
+/* ===== Agent picker modal (card click) ===== */
+.amod.chan-agent-picker,
+.amod:has(.chan-agent-picker) {
+  width: min(440px, calc(100% - 48px));
+  max-height: min(520px, calc(100% - 48px));
+}
+
+.chan-agent-picker {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chan-agent-picker-h {
+  flex-shrink: 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.chan-agent-picker-body {
+  padding: 12px 16px 16px;
+}
+
+/* ===== Channel settings agent picker ===== */
+.chan-agent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chan-agent-pick {
+  display: grid;
+  grid-template-columns: 16px 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: border-color 120ms, background 120ms;
+}
+
+.chan-agent-pick:hover {
+  background: var(--fill-1);
+  border-color: var(--border-strong);
+}
+
+.chan-agent-pick.is-sel {
+  background: var(--brand-subtle);
+  border-color: var(--brand);
+}
+
+.chan-agent-pick input {
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.chan-agent-pick-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  background: var(--fill-2);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chan-agent-pick-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chan-agent-pick-name {
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chan-agent-pick-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.chan-docs-link {
+  flex-shrink: 0;
+  color: var(--brand-active);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chan-docs-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== QR block ===== */
+.chan-qr-block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 360px);
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.chan-qr-wrap {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+}
+
+.chan-qr-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chan-qr-title {
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chan-qr-sub {
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* ===== Channel settings modal (PageChannels · ed2-modal) ===== */
+.ed2-modal:has(.chan-settings) {
+  width: min(560px, calc(100% - 48px));
+  height: min(680px, calc(100% - 48px));
+}
+
+.chan-settings {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chan-settings .pdraw-h {
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.chan-settings-mark {
+  display: grid;
+  place-items: center;
+}
+
+.chan-settings-mark svg {
+  display: block;
+}
+
+.chan-settings .pdraw-h-name {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.chan-settings .pdraw-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.chan-settings .pdraw-section {
+  padding: 14px 20px;
+}
+
+.chan-settings .pdraw-section-h,
+.chan-settings .pdraw-section-trigger {
+  margin-bottom: 10px;
+}
+
+.chan-settings .pdraw-section-s {
+  max-width: 42ch;
+}
+
+/* Stacked credential fields in narrow modal */
+.chan-settings .chan-cred-note {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.chan-settings .chan-cred-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.chan-settings .chan-cred-fields .form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.chan-settings .chan-cred-fields .form-row + .form-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px dashed var(--border);
+}
+
+.chan-settings .chan-cred-fields .form-row-label {
+  padding-top: 0;
+  font-size: 12.5px;
+}
+
+.chan-settings .chan-cred-fields .input {
+  width: 100%;
+  font-size: 13px;
+}
+
+.chan-settings .chan-cred-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px dashed var(--border);
+}
+
+.chan-settings .chan-cred-foot .chan-cred-save {
+  margin-left: auto;
+}
+
+/* Enable row: copy left, toggle right */
+.chan-settings .chan-enable-section {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.chan-settings .chan-enable-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.chan-settings .chan-enable-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.chan-settings .chan-enable-copy .pdraw-section-t {
+  margin: 0;
+}
+
+.chan-settings .chan-enable-copy .pdraw-section-s {
+  margin: 4px 0 0;
+}
+
+.chan-settings .chan-enable-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chan-settings .chan-enable-checkbox {
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.chan-settings .chan-enable-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* Pairing stats grid */
+.chan-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chan-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  text-align: center;
+}
+
+.chan-stat-l {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.chan-stat-v {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+
+.chan-stat-v.is-muted {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+@media (max-width: 480px) {
+  .chan-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pairing lists */
+.chan-pairings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chan-pairing-block-msg {
+  padding: 9px 12px;
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.chan-pairing-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chan-pairing-group-h {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 2px;
+}
+
+.chan-pairing-empty {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text-3);
+  background: var(--fill-1);
+  border: 0.5px dashed var(--border);
+  border-radius: 8px;
+}
+
+.chan-pairing-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+}
+
+.chan-pairing-peer {
+  font-size: 12.5px;
+  color: var(--text-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chan-pairing-row .btn-sm {
+  flex-shrink: 0;
+}

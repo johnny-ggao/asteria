@@ -1,0 +1,852 @@
+/* =============================================================
+ * Vulture · Linear-style 黑白覆盖层
+ * 在 tokens.css / tokens-tight.css / tokens-macos.css / 所有 conv-extra*
+ * 之后引入。把整个原型压成 Linear 风的纯中性灰阶。
+ *
+ * 设计目标:
+ * 1) 完全去色 —— 中性灰阶,无暖橙、无玻璃染色
+ * 2) Inter 字体,字号偏紧,字间距更负
+ * 3) 极细发丝边 + 无阴影(Linear: borders > shadows)
+ * 4) Solid sidebar,无毛玻璃模糊
+ * 5) 控件极简:hover 仅 fill 变化,active 用纯白/纯黑而非品牌色
+ * ============================================================= */
+
+/* Fonts loaded via @fontsource-variable in tokens.css (D-06) */
+
+/* ============================================================
+ * 整个文件包在 @layer theme 内 (Phase 1 review WR-01):
+ * 未包裹时整文件 unlayered,会静默赢过 @layer base — 与 tokens.css
+ * 的 `@layer base, variants, theme` 声明意图不符。这里强制让 overlay
+ * 在 theme 层,使 cascade 顺序正确 (base → variants → theme)。
+ * ============================================================ */
+@layer theme {
+
+/* ============================================================
+ * Light(Linear light)—— 极浅冷灰 #FAFAFA + 高对比黑
+ * ============================================================ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 表面:纯白工作区,侧栏比窗口略灰 */
+  --shell-gradient-from: #ffffff;
+  --shell-gradient-to:   #ffffff;
+  --background:  #ffffff;
+  --surface:     #ffffff;
+  --bg-tertiary: #ffffff;
+  --lin-sidebar-bg: #fbfbfb;
+  --lin-panel-bg:   #fafafa;
+
+  /* 中性灰阶填充 */
+  --fill-1: rgba(10, 10, 12, 0.035);
+  --fill-2: rgba(10, 10, 12, 0.06);
+  --fill-3: rgba(10, 10, 12, 0.10);
+  --fill-4: rgba(10, 10, 12, 0.16);
+
+  /* Linear 文字层级:高对比黑 + 中灰 + 浅灰 */
+  --text-1: rgba(10, 10, 12, 0.92);
+  --text-2: rgba(10, 10, 12, 0.56);
+  --text-3: rgba(10, 10, 12, 0.40);
+
+  /* 极细发丝边(关键) */
+  --border:        rgba(10, 10, 12, 0.08);
+  --border-strong: rgba(10, 10, 12, 0.14);
+  --input:         #ffffff;
+
+  /* 中性 bubble / code 表面 */
+  --user-bubble:      #f4f4f5;
+  --assistant-bubble: transparent;
+  --tool-surface:     #fafafa;
+  --reasoning-fg:     rgba(10, 10, 12, 0.52);
+  --code-bg:          #f4f4f5;
+  --code-fg:          #18181b;
+
+  /* 「品牌色」整体压成接近黑(Linear 用 #5E6AD2,这里要 B&W → 用 #18181B) */
+  --brand:           #18181b;
+  --brand-foreground:#ffffff;
+  --brand-hover:     #27272a;
+  --brand-active:    #09090b;
+  --brand-subtle:    rgba(10, 10, 12, 0.06);
+  --brand-border:    rgba(10, 10, 12, 0.18);
+  --brand-ring:      rgba(10, 10, 12, 0.18);
+
+  /* 状态色:压到几乎中性,只保留极弱的色相 */
+  --status-success: #16a34a;
+  --status-warning: #ca8a04;
+  --status-danger:  #dc2626;
+  --status-info:    #525b6b;
+
+  --success-bg:        rgba(22, 163, 74, 0.08);
+  --success-border:    rgba(22, 163, 74, 0.20);
+  --success-border-2:  rgba(22, 163, 74, 0.32);
+  --success-fg:        #15803d;
+
+  --warning-bg-soft:   rgba(202, 138, 4, 0.05);
+  --warning-bg:        rgba(202, 138, 4, 0.10);
+  --warning-border:    rgba(202, 138, 4, 0.22);
+  --warning-border-2:  rgba(202, 138, 4, 0.34);
+  --warning-fg:        #a16207;
+
+  --danger-bg-soft:    rgba(220, 38, 38, 0.05);
+  --danger-bg:         rgba(220, 38, 38, 0.08);
+  --danger-border:     rgba(220, 38, 38, 0.20);
+  --danger-border-2:   rgba(220, 38, 38, 0.32);
+  --danger-fg:         #b91c1c;
+
+  --info-bg:           rgba(82, 91, 107, 0.08);
+  --info-border:       rgba(82, 91, 107, 0.20);
+  --info-fg:           #3f4754;
+
+  /* Glass:Linear 不用玻璃。统一压成 solid。 */
+  --glass-titlebar-bg: rgba(255, 255, 255, 0.94);
+  --glass-sidebar-bg:  var(--lin-sidebar-bg);
+  --glass-popover-bg:  #ffffff;
+  --glass-border:      rgba(10, 10, 12, 0.08);
+  --glass-border-inner:rgba(255, 255, 255, 0.50);
+  --glass-blur:        0px;
+  --glass-saturate:    100%;
+  --glass-shadow:
+    0 0 0 0.5px rgba(10, 10, 12, 0.08),
+    0 8px 24px -8px rgba(10, 10, 12, 0.10);
+
+  /* Elevation:极致克制,基本不用阴影 */
+  --shadow-rest:   0 0 0 0.5px rgba(10, 10, 12, 0.04);
+  --shadow-hover:  0 0 0 0.5px rgba(10, 10, 12, 0.08);
+  --shadow-popover:
+    0 0 0 0.5px rgba(10, 10, 12, 0.10),
+    0 12px 32px rgba(10, 10, 12, 0.10);
+
+  /* 圆角:Linear 喜欢 4-8px */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+
+  /* 字号紧一档 */
+  --t-xs:   11px;
+  --t-sm:   12px;
+  --t-base: 13px;
+  --t-md:   13.5px;
+  --t-lg:   16px;
+  --t-xl:   20px;
+  --t-2xl:  24px;
+  --t-3xl:  32px;
+}
+
+/* ============================================================
+ * Dark(Linear 标志性 #08090A 近黑)
+ * ============================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --shell-gradient-from: #08090a;
+  --shell-gradient-to:   #08090a;
+  --background:  #08090a;
+  --surface:     #101113;
+  --bg-tertiary: #08090a;
+  --lin-sidebar-bg: #0c0d0f;
+  --lin-panel-bg:   #0a0b0d;
+
+  --fill-1: rgba(255, 255, 255, 0.04);
+  --fill-2: rgba(255, 255, 255, 0.07);
+  --fill-3: rgba(255, 255, 255, 0.11);
+  --fill-4: rgba(255, 255, 255, 0.18);
+
+  --text-1: rgba(255, 255, 255, 0.94);
+  --text-2: rgba(255, 255, 255, 0.58);
+  --text-3: rgba(255, 255, 255, 0.40);
+
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --input:         #141518;
+
+  --user-bubble:      #18191c;
+  --tool-surface:     #101113;
+  --code-bg:          #141518;
+  --code-fg:          #f4f4f5;
+
+  --brand:           #f4f4f5;
+  --brand-foreground:#0a0b0d;
+  --brand-hover:     #ffffff;
+  --brand-active:    #d4d4d8;
+  --brand-subtle:    rgba(255, 255, 255, 0.08);
+  --brand-border:    rgba(255, 255, 255, 0.20);
+  --brand-ring:      rgba(255, 255, 255, 0.18);
+
+  --glass-titlebar-bg: rgba(8, 9, 10, 0.95);
+  --glass-sidebar-bg:  var(--lin-sidebar-bg);
+  --glass-popover-bg:  #18191c;
+  --glass-border:      rgba(255, 255, 255, 0.08);
+
+  --shadow-rest:   0 0 0 0.5px rgba(255, 255, 255, 0.04);
+  --shadow-hover:  0 0 0 0.5px rgba(255, 255, 255, 0.10);
+  --shadow-popover:
+    0 0 0 0.5px rgba(255, 255, 255, 0.10),
+    0 12px 32px rgba(0, 0, 0, 0.50);
+
+  /* Phase 1 WR-05 收尾:dark 主题缺失的 reasoning text reset,对称 light 的
+     `rgba(10, 10, 12, 0.52)`,dark 用 `rgba(245, 245, 247, 0.55)` 保证黑底可读。 */
+  --reasoning-fg: rgba(245, 245, 247, 0.55);
+}
+
+/* ============================================================
+ * Body / 全局
+ * ============================================================ */
+body {
+  background: #e4e4e7;
+  font-feature-settings: 'ss01', 'cv11', 'calt';
+  letter-spacing: -0.005em;
+}
+:root[data-theme="dark"] body { background: #050506; }
+
+.page-wrap {
+  background: #e4e4e7 !important;
+}
+:root[data-theme="dark"] .page-wrap {
+  background: #050506 !important;
+}
+
+/* ============================================================
+ * App window
+ * ============================================================ */
+.app-window {
+  background: var(--background) !important;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 0.5px rgba(10, 10, 12, 0.12),
+    0 20px 48px -16px rgba(10, 10, 12, 0.18),
+    0 6px 14px -8px rgba(10, 10, 12, 0.08);
+}
+:root[data-theme="dark"] .app-window {
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.10),
+    0 20px 48px -12px rgba(0, 0, 0, 0.70),
+    0 6px 14px -6px rgba(0, 0, 0, 0.40);
+}
+
+/* Tauri / native decorations (00-shell.css Path B): OS window already provides
+   rounded corners, shadow, and titlebar. Disable the browser-only "floating card"
+   chrome above so we don't get double rounding + a gray gutter at the sides. */
+html[data-native-shell="true"] body {
+  background: var(--background);
+}
+:root[data-theme="dark"][data-native-shell="true"] body {
+  background: var(--background);
+}
+html[data-native-shell="true"] #root,
+html[data-native-shell="true"] .page-wrap {
+  background: var(--background) !important;
+}
+html[data-native-shell="true"] .app-window {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 抹掉 shell tweaks 的暖色覆盖,Linear 一律纯灰 */
+.app-window[data-shell] {
+  --shell-gradient-from: var(--background);
+  --shell-gradient-to:   var(--background);
+}
+
+/* ============================================================
+ * macOS 标题栏 —— 保留,但底色与窗口一致(无染色)
+ * ============================================================ */
+.app-window::before {
+  background: transparent;
+  border-bottom: 0.5px solid var(--border);
+}
+
+/* ============================================================
+ * Sidebar —— Linear 风 solid,无 blur,无染色
+ * ============================================================ */
+.sidebar {
+  background: var(--lin-sidebar-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 0.5px solid var(--border);
+  padding-top: 36px;
+}
+
+.app-window[data-sidebar="glass"] .sidebar,
+.app-window[data-sidebar="solid"] .sidebar {
+  background: var(--lin-sidebar-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.sb-item {
+  border-radius: 5px;
+  padding: 5px 8px;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  transition: background 60ms ease, color 60ms ease;
+}
+.sb-item:hover {
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+:root[data-theme="dark"] .sb-item:hover {
+  background: var(--fill-2);
+  color: var(--text-1);
+}
+
+/* 选中态:Linear 用 subtle fill + 全文加深,不再用品牌橙 */
+.sb-item-active,
+.sb-item-active:hover {
+  background: var(--fill-2) !important;
+  color: var(--text-1) !important;
+  font-weight: 600 !important;
+}
+.sb-item-active .sb-icon {
+  color: var(--text-1) !important;
+  opacity: 1;
+}
+.sb-item-active .sb-shortcut {
+  color: var(--text-3) !important;
+}
+
+.sb-item .sb-icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.sb-shortcut {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.sb-divider { background: var(--border); }
+.sb-bottom { border-top: 0.5px solid var(--border); }
+
+/* Sidebar themer 小段(macOS 风)—— Linear 风改成扁平 toggle */
+.sb-themer {
+  background: var(--fill-1);
+  border-radius: 5px;
+}
+.sb-themer-btn { border-radius: 4px; }
+.sb-themer-btn.active {
+  background: var(--surface);
+  box-shadow: 0 0 0 0.5px var(--border-strong);
+}
+:root[data-theme="dark"] .sb-themer-btn.active {
+  background: var(--fill-3);
+  box-shadow: none;
+}
+
+.sb-user-avatar {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+  border-radius: 5px;
+}
+
+/* ============================================================
+ * Page shell top offset — first content block below app chrome
+ * (plugins tab bar, page-header, agents/history/settings rails, etc.)
+ * ============================================================ */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --page-content-offset-top: 36px;
+}
+
+/* ============================================================
+ * Page header —— Linear:大字号,负字距,无衬底
+ * ============================================================ */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-shrink: 0;
+  padding: var(--page-content-offset-top) var(--s-8) var(--s-5);
+  box-sizing: border-box;
+}
+html[data-native-shell="true"] .page-header {
+  padding-top: calc(var(--titlebar-height) + var(--s-4));
+}
+
+/* Pages without .page-header still align to the same top rhythm */
+html[data-native-shell="true"] .agents-header,
+html[data-native-shell="true"] .hist-main,
+html[data-native-shell="true"] .hist-rail,
+html[data-native-shell="true"] .set2.ed2 .ed2-nav {
+  padding-top: calc(var(--titlebar-height) + var(--s-4));
+}
+html[data-native-shell="true"] .plugins-page > .plugins-page-tabs {
+  margin-top: calc(var(--titlebar-height) + var(--s-4));
+}
+.page-header-main {
+  min-width: 0;
+  flex: 1;
+}
+.page-title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-size: var(--t-2xl);
+  color: var(--text-1);
+  line-height: 1.2;
+  margin: 0;
+}
+.page-sub {
+  margin: 6px 0 0;
+  font-size: var(--t-sm);
+  color: var(--text-2);
+  letter-spacing: -0.003em;
+  max-width: 56ch;
+  line-height: 1.45;
+}
+.page-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * Icons —— SVG 默认尺寸 + Linear stroke
+ * 来自 design tokens.css L448-450;Phase 6 Wave 4 D-07b reviewer 反馈中
+ * 「新建 / 上传技能 / 保存」按钮巨大的根因即此 3 行规则缺失,导致 svg
+ * 用浏览器默认尺寸渲染。
+ * ============================================================ */
+.icon { width: 16px; height: 16px; stroke-width: 1.6; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.icon-sm { width: 14px; height: 14px; }
+.icon-lg { width: 20px; height: 20px; }
+
+/* ============================================================
+ * 按钮 —— Linear 风:扁平、无内阴影、hover 仅变 fill
+ * ============================================================ */
+.btn {
+  background: var(--surface);
+  border: 0.5px solid var(--border-strong);
+  border-radius: 5px;
+  font-weight: 500;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  letter-spacing: -0.005em;
+  box-shadow: none !important;
+  transition: background 80ms ease, border-color 80ms ease;
+}
+.btn:hover {
+  background: var(--fill-1);
+  transform: none;
+}
+.btn:active {
+  background: var(--fill-2);
+  transform: none;
+}
+:root[data-theme="dark"] .btn {
+  background: var(--fill-1);
+  border-color: var(--border-strong);
+}
+:root[data-theme="dark"] .btn:hover { background: var(--fill-2); }
+
+.btn-primary {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+  border-color: var(--brand) !important;
+  box-shadow: none !important;
+}
+.btn-primary:hover { background: var(--brand-hover) !important; border-color: var(--brand-hover) !important; }
+.btn-primary:active { background: var(--brand-active) !important; }
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn-ghost:hover { background: var(--fill-1); }
+
+.btn-icon {
+  border-radius: 5px;
+  width: 26px; height: 26px;
+  background: transparent;
+  border: 0;
+  color: var(--text-2);
+}
+.btn-icon:hover { background: var(--fill-1); color: var(--text-1); }
+
+/* ============================================================
+ * Chip / Tag —— 全中性,只 success/warning/danger 保留极弱色
+ * ============================================================ */
+.chip {
+  background: var(--fill-1);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0;
+  padding: 1px 7px;
+}
+.chip-brand {
+  background: var(--fill-2) !important;
+  color: var(--text-1) !important;
+  border-color: var(--border-strong) !important;
+}
+.chip-dot { width: 5px; height: 5px; }
+
+.tag-mono {
+  background: var(--fill-1);
+  color: var(--text-2);
+  border-radius: 3px;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+}
+.tag-mono.is-brand {
+  background: var(--fill-2);
+  color: var(--text-1);
+}
+
+.meta-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+/* ============================================================
+ * 关键 —— 把所有内联 oklch 暖橙 / 彩色 tint 压成中性灰
+ * 用 filter: grayscale + brightness 适配,无需改 JSX
+ * ============================================================ */
+.hist-card-mark,
+.hist-rail-dot,
+.set2-row-mark,
+.pdraw-h-mark,
+.pdraw-account-mark,
+.pdraw-tpl-mark,
+.conn-card-mark,
+.brw-card-mark,
+.chan-agent-pick-mark,
+.chan-card-mark,
+.pair-row-ch,
+.cmm-mark {
+  filter: grayscale(1) saturate(0) contrast(0.95);
+}
+
+/* mark 字符颜色统一为高对比文字 */
+.hist-card-mark,
+.set2-row-mark,
+.pdraw-h-mark,
+.pdraw-tpl-mark,
+.pdraw-account-mark,
+.conn-card-mark,
+.brw-card-mark,
+.chan-agent-pick-mark,
+.chan-card-mark,
+.pair-row-ch {
+  color: var(--text-1) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+:root[data-theme="dark"] .hist-card-mark,
+:root[data-theme="dark"] .set2-row-mark,
+:root[data-theme="dark"] .pdraw-h-mark,
+:root[data-theme="dark"] .pdraw-tpl-mark,
+:root[data-theme="dark"] .pdraw-account-mark,
+:root[data-theme="dark"] .conn-card-mark,
+:root[data-theme="dark"] .brw-card-mark,
+:root[data-theme="dark"] .chan-agent-pick-mark,
+:root[data-theme="dark"] .chan-card-mark,
+:root[data-theme="dark"] .pair-row-ch {
+  filter: grayscale(1) saturate(0) brightness(0.5) contrast(1.5);
+}
+
+/* Brand-color marks (WeChat green, etc.) opt out of Linear grayscale */
+.mark-brand-color {
+  filter: none !important;
+}
+:root[data-theme="dark"] .mark-brand-color {
+  filter: none !important;
+}
+
+/* hist-rail-dot 圆点保留圆形 */
+.hist-rail-dot { border-radius: 50%; }
+
+/* tint chip(在内联 style 中给 background+color)也压灰 */
+.chip[style*="oklch"],
+.chip[style*="tint"] {
+  filter: grayscale(1) saturate(0);
+}
+
+/* ============================================================
+ * 消息流 —— assistant avatar 别再用品牌橙
+ * ============================================================ */
+.msg-avatar-assist { background: var(--brand) !important; color: var(--brand-foreground) !important; }
+.msg-avatar-user   { background: var(--fill-3) !important; color: var(--text-1) !important; }
+.msg-bubble {
+  background: var(--user-bubble);
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+/* ============================================================
+ * 输入 / Composer
+ * ============================================================ */
+.search-input, .search-pill, .conn-search, .hist-rail-search {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.search-input:focus-within,
+.search-pill:focus-within,
+.conn-search:focus-within,
+.hist-rail-search:focus-within {
+  border-color: var(--text-1);
+  box-shadow: 0 0 0 3px var(--fill-2);
+}
+
+.composer {
+  background: var(--surface) !important;
+  border: 0.5px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-rest) !important;
+}
+.composer:focus-within {
+  border-color: var(--text-1) !important;
+  box-shadow: 0 0 0 3px var(--fill-2), 0 0 0 0.5px var(--border-strong) !important;
+}
+:root[data-theme="dark"] .composer:focus-within {
+  border-color: rgba(255, 255, 255, 0.40) !important;
+}
+
+/* ============================================================
+ * 上下文栏 / 右侧抽屉 —— solid,无玻璃
+ * ============================================================ */
+.conv-ctx {
+  background: var(--lin-sidebar-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-left: 0.5px solid var(--border);
+}
+
+/* —— FileExplorer / 右侧文件抽屉:纯白底 + 满页高度 —— */
+/* 把抽屉的定位锚点从 .conv-layout 提到 .content,让它覆盖整个页面高度 */
+.content { position: relative; }
+.conv-layout { position: static !important; }
+
+.conv-rail {
+  background: var(--background) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: -1px 0 0 0 var(--border) !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+}
+:root[data-theme="dark"] .conv-rail {
+  background: var(--background) !important;
+  box-shadow: -1px 0 0 0 var(--border) !important;
+}
+
+/* scrim 也跟着撑满 */
+.conv-rail-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+/* ============================================================
+ * Popover / Menu —— solid bg + hairline border
+ * ============================================================ */
+.cbtn-model-menu,
+.cbtn-add-menu {
+  background: var(--glass-popover-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 8px;
+}
+.cmm-model.is-on {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+}
+.cmm-model.is-on .cmm-model-note,
+.cmm-model.is-on .cmm-tag {
+  color: rgba(255, 255, 255, 0.70);
+  border-color: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.10);
+}
+:root[data-theme="dark"] .cmm-model.is-on .cmm-model-note,
+:root[data-theme="dark"] .cmm-model.is-on .cmm-tag {
+  color: rgba(0, 0, 0, 0.55);
+  border-color: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================================
+ * 卡片 —— hairline bordered,无阴影
+ * ============================================================ */
+.app-window[data-card="bordered"] {
+  --card-bg: var(--surface);
+  --card-border: 0.5px solid var(--border);
+  --card-shadow: none;
+}
+.app-window[data-card="quiet"] {
+  --card-bg: var(--surface);
+  --card-border: 0.5px solid transparent;
+  --card-shadow: none;
+}
+.app-window[data-card="recessed"] {
+  --card-bg: var(--lin-panel-bg);
+  --card-border: 0.5px solid transparent;
+  --card-shadow: none;
+}
+
+/* 各种条带渐变压成纯灰 */
+.tool-call.is-expanded .tool-head,
+.artifact-head,
+.parallel-head {
+  background: var(--fill-1) !important;
+}
+
+/* code/pre 表面保持深色但去暖 */
+.tool-result-pre,
+.artifact-pre {
+  background: #0a0b0d !important;
+  color: #e4e4e7 !important;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.artifact-pre::after {
+  background: linear-gradient(180deg, transparent, #0a0b0d) !important;
+}
+
+/* ============================================================
+ * macOS switch —— Linear 风:on 态用纯黑/白,不用品牌橙
+ * ============================================================ */
+.macos-switch[aria-checked="true"] { background: var(--text-1); }
+
+/* ============================================================
+ * 滚动条 —— Linear 风极细
+ * ============================================================ */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 12, 0.18);
+  background-clip: padding-box;
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(10, 10, 12, 0.32); background-clip: padding-box; }
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); background-clip: padding-box; }
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); background-clip: padding-box; }
+
+/* ============================================================
+ * 杂项:压平任何 conv-extra*.css 里残留的暖色背景渐变
+ * ============================================================ */
+[class*="-warm"], [class*="-cream"] {
+  background-image: none !important;
+}
+
+/* Sub-agent / 长输出 surface 中性化 */
+.sub-agent { background: var(--fill-1) !important; }
+
+/* conv-composer-wrap 不能有渐变 */
+.conv-composer-wrap,
+.composer-wrap {
+  background: var(--background) !important;
+  background-image: none !important;
+}
+
+/* 选中文字色 */
+::selection { background: var(--text-1); color: var(--brand-foreground); }
+:root[data-theme="dark"] ::selection { background: rgba(255, 255, 255, 0.90); color: #0a0b0d; }
+
+/* ============================================================
+ * Phase 2 SHELL-* — user-visible preference cascades
+ * Dual-host strategy: 3 user-preference attrs (sidebar-glass / chat-bg / composer-shrink)
+ * are written to BOTH <html> (by inline pre-mount script in index.html, 02-04 Task 4)
+ * AND .app-window (by AppWindow.tsx React effect, 02-04 Task 1). To make both hosts
+ * actually trigger the same visual cascade, every rule below MUST be authored with
+ * dual selectors: :root[data-*] alongside .app-window[data-*]. This prevents first-paint
+ * flash for the 3 attrs even though .app-window mounts only after React. data-sidebar="rail"
+ * is React-driven only (not pre-mount), so it stays single-host on .app-window.
+ * ============================================================ */
+
+/* 1) sidebar glass on/off — D-02
+ * 用更高特异性 + !important 覆盖 tokens-linear.css 行 247-260 的
+ * `.sidebar { backdrop-filter: none !important; }` 与
+ * `.app-window[data-sidebar="glass|solid"] .sidebar { ... none !important; }`。
+ */
+:root[data-sidebar-glass="on"] .sidebar,
+.app-window[data-sidebar-glass="on"] .sidebar {
+  backdrop-filter: blur(8px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.4) !important;
+  background: var(--lin-sidebar-bg) !important;
+}
+:root[data-sidebar-glass="off"] .sidebar,
+.app-window[data-sidebar-glass="off"] .sidebar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lin-sidebar-bg) !important;
+}
+
+/* 2) sidebar rail mode — 1:1 from design tokens-tight.css lines 102-109
+ * React-driven only(AppWindow mount 后写到 .app-window),不 dual-host。
+ */
+.app-window[data-sidebar="rail"] {
+  --sidebar-width: 60px;
+}
+.app-window[data-sidebar="rail"] .sidebar .sb-item span:not(.sb-icon),
+.app-window[data-sidebar="rail"] .sidebar .sb-shortcut,
+.app-window[data-sidebar="rail"] .sidebar .sb-themer,
+.app-window[data-sidebar="rail"] .sidebar .sb-user-name {
+  display: none;
+}
+.app-window[data-sidebar="rail"] .sidebar .sb-item {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+/* 3) chat-bg dots/grid — Linear B&W,纯 neutral 不引入彩色
+ * target .conv-stream(PageConv 实际根滚动容器)。`data-chat-bg="plain"` 默认无规则。
+ * 注:apps/frontend/src/styles/20-pages/settings.css 已存在 `:root[data-chat-bg="..."]`
+ * 单 host 同 selector 同 target 的规则,本 dual-host 与之同声明集合无冲突,
+ * 仅补齐 `.app-window[data-chat-bg]` 作为 Wave 2 React 驱动入口。
+ */
+:root[data-chat-bg="dots"] .conv-stream,
+.app-window[data-chat-bg="dots"] .conv-stream {
+  background-image: radial-gradient(circle, var(--border) 0.7px, transparent 0.7px);
+  background-size: 16px 16px;
+}
+:root[data-chat-bg="grid"] .conv-stream,
+.app-window[data-chat-bg="grid"] .conv-stream {
+  background-image:
+    linear-gradient(var(--border) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, var(--border) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+}
+
+/* 4) composer-shrink on — shrink reflow when sentinel scrolls out of view */
+.app-window[data-composer-shrink="on"] .composer-wrap[data-shrunk="on"] {
+  padding-top: var(--s-2);
+  padding-bottom: var(--s-2);
+  transition: padding 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.app-window[data-composer-shrink="on"] .composer-wrap[data-shrunk="on"] .composer-input {
+  min-height: 36px;
+  padding-top: 8px;
+  transition: min-height 200ms cubic-bezier(0.2, 0, 0, 1), padding-top 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.app-window[data-composer-shrink="on"] .composer-wrap[data-shrunk="on"] .composer-attached-row {
+  padding-top: 4px;
+  transition: padding-top 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+} /* end @layer theme — Phase 1 review WR-01 */

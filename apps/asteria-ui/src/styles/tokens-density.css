@@ -1,0 +1,37 @@
+/*
+ * tokens-density.css — Phase 2 SHELL-01 密度变体
+ *
+ * 本文件由 Phase 1 Plan 01-02 占位创建,只为锁定三层 token 级联顺序
+ *   (tokens.css → tokens-density.css → tokens-linear.css)。
+ *
+ * Phase 2 Plan 02-02 填实三组 density 值,数值 1:1 来自设计 bundle
+ *   `/tmp/vulture-design-AAuv/vulture/project/shared/tokens-tight.css` 第 84-86 行,
+ *   对应 hook 声明在该文件第 31-36 行
+ *   (`--density-row-y` / `--density-card-p` / `--density-section-y` / `--density-stream-gap`)。
+ *
+ * 不允许引入 `@layer` 声明:根 layer 由 tokens.css 已定义。
+ */
+
+.app-window[data-density="compact"] {
+  /* 1:1 from design tokens-tight.css line 84 */
+  --density-row-y: 5px;
+  --density-card-p: 14px;
+  --density-section-y: 16px;
+  --density-stream-gap: 14px;
+}
+
+.app-window[data-density="regular"] {
+  /* 1:1 from design tokens-tight.css line 85 */
+  --density-row-y: 7px;
+  --density-card-p: 18px;
+  --density-section-y: 22px;
+  --density-stream-gap: 18px;
+}
+
+.app-window[data-density="comfy"] {
+  /* 1:1 from design tokens-tight.css line 86 */
+  --density-row-y: 10px;
+  --density-card-p: 22px;
+  --density-section-y: 28px;
+  --density-stream-gap: 24px;
+}

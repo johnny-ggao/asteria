@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Asteria desktop workbench" />
+    <title>Asteria</title>
+    <script>
+      (function () {
+        var html = document.documentElement;
+        var DEFAULTS = { theme: "light", sidebarGlass: true, chatBg: "plain", composerShrink: false, language: "zh" };
+        var s = DEFAULTS;
+        try {
+          var raw = localStorage.getItem("vulture-app-settings");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            // zustand persist shape: { state: {...}, version: 1 }
+            var st = parsed && parsed.state ? parsed.state : null;
+            if (st && typeof st === "object") {
+              s = {
+                theme: (st.theme === "light" || st.theme === "dark" || st.theme === "system") ? st.theme : DEFAULTS.theme,
+                sidebarGlass: typeof st.sidebarGlass === "boolean" ? st.sidebarGlass : DEFAULTS.sidebarGlass,
+                chatBg: (st.chatBg === "plain" || st.chatBg === "dots" || st.chatBg === "grid") ? st.chatBg : DEFAULTS.chatBg,
+                composerShrink: typeof st.composerShrink === "boolean" ? st.composerShrink : DEFAULTS.composerShrink,
+                language: (st.language === "zh" || st.language === "en" || st.language === "ja") ? st.language : DEFAULTS.language
+              };
+            }
+          }
+        } catch (e) {
+          // localStorage unavailable / JSON parse fail / unexpected shape — silent fallback to DEFAULTS
+        }
+        var theme = s.theme;
+        if (theme === "system") {
+          try {
+            theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+          } catch (e) {
+            theme = "light";
+          }
+        }
+        // Fidelity capture: ?theme=dark|light overrides localStorage (Phase 1 D-09)
+        try {
+          var fTheme = new URLSearchParams(window.location.search).get("theme");
+          if (fTheme === "dark" || fTheme === "light") {
+            theme = fTheme;
+          }
+        } catch (e) {
+          // URLSearchParams unavailable — keep resolved theme
+        }
+        html.setAttribute("data-theme", theme);
+        html.setAttribute("data-sidebar-glass", s.sidebarGlass ? "on" : "off");
+        html.setAttribute("data-chat-bg", s.chatBg);
+        html.setAttribute("data-composer-shrink", s.composerShrink ? "on" : "off");
+        html.setAttribute("lang", s.language === "zh" ? "zh-CN" : s.language);
+        // Tauri webview: native OS window already owns corners, shadow, titlebar.
+        if (window.__TAURI_INTERNALS__ || window.__TAURI__ || window.__TAURI_IPC__) {
+          html.setAttribute("data-native-shell", "true");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

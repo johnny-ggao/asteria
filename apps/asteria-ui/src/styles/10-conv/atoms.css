@@ -1,0 +1,151 @@
+/* =============================================================
+ * apps/frontend/src/styles/10-conv/atoms.css
+ *
+ * Phase 3 (page-conv-plan-reply) atom-family rules.
+ * Hosts three atom families:
+ *   - .stream-cursor       (plan 03-01, this file)
+ *   - .msg-thinking        (plan 03-02, appended later)
+ *   - .msg-actions         (plan 03-03, appended later)
+ *
+ * Memory rule (feedback_no_deferred_css_cleanup):
+ * 一次压平,不延后收敛 — three families share one file from day one.
+ *
+ * Design source: .design-handoff/project/shared/conv-extra.css:170-178
+ *                stream-cursor + blink animation, 1s steps(2, start) infinite.
+ * ============================================================= */
+
+/* ─── streaming cursor (CONV-05) ─────────────────────────────── */
+.stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  background: var(--brand);
+  margin-left: 2px;
+  vertical-align: -2px;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* === .msg-thinking — collapsible thinking block (Phase 3 / CONV-05) ===
+ * Design source: .design-handoff/project/shared/conv-extra.css:138-167
+ * Companion atom: apps/frontend/src/conv/atoms/Thinking.tsx
+ */
+.msg-thinking {
+  margin-left: 22px;
+  border-left: 1.5px solid var(--border-strong);
+  padding: 2px 0 2px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.msg-thinking-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  align-self: flex-start;
+  padding: 2px 0;
+}
+.msg-thinking-head:hover { color: var(--text-1); }
+.msg-thinking-head .icon-think { width: 11px; height: 11px; }
+/* gap-closure #2: enlarge chev so closed (->) vs open (v) rotation diff is visible in PNG. */
+.msg-thinking-head .chev { width: 11px; height: 11px; }
+.msg-thinking-head .chev { transition: transform 200ms; opacity: 0.5; }
+.msg-thinking.is-open .msg-thinking-head .chev { transform: rotate(90deg); opacity: 1; }
+.msg-thinking-body {
+  display: none;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--reasoning-fg);
+  font-family: var(--font-sans);
+  padding: 4px 0 4px;
+  white-space: pre-wrap;
+}
+.msg-thinking.is-open .msg-thinking-body { display: block; }
+.msg-thinking-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+
+/* === .msg-actions — assistant/user footer toolbar (Phase 3 / CONV-04 — always visible override) ===
+ * Design source: .design-handoff/project/shared/conv-extra.css:115-135
+ *                .design-handoff/project/shared/conv-extra-4.css:51-124
+ * Companion component: apps/frontend/src/conv/turn/MsgActions.tsx
+ *
+ * CONV-04 override: design CSS defaults to hover-reveal (opacity:0 / transform /
+ * position:absolute). Per PATTERNS §0 / D-02 the CONV-04 contract is "always
+ * visible", so this file overrides to opacity:1; transform:none;
+ * pointer-events:auto; and drops the absolute-positioning fields.
+ */
+.msg-actions.is-assist,
+.msg-actions.is-user {
+  display: inline-flex;
+  gap: 1px;
+  align-items: center;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  margin-top: 6px;
+}
+.msg-actions button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  transition: color 120ms, background 120ms, transform 80ms;
+}
+.msg-actions.is-user button {
+  width: auto;
+  padding: 0 10px;
+}
+.msg-actions.is-user button .lbl { line-height: 1; }
+.msg-actions button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+.msg-actions button:hover {
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+.msg-actions button:hover svg { opacity: 1; }
+.msg-actions button:active {
+  background: var(--fill-2);
+  transform: scale(0.96);
+}
+/* gap-closure #1: bump font-size + color contrast so 2.4k tok is legible in 1280x800 PNG (design source uses 11px/text-3 but user verification BLOCK requires stronger visual). */
+.msg-actions.is-assist .msg-actions-tokens {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 0 8px 0 12px;
+  margin-left: 2px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.msg-actions.is-assist .msg-actions-tokens .unit {
+  opacity: 0.6;
+  font-size: 11px;
+  margin-left: 3px;
+}

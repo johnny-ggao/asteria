@@ -1,0 +1,248 @@
+/* ============================================================
+ * S6 — chat surface 视觉减重（streamdown inline code + 代码块）
+ *
+ * 关键发现（PR #58 复盘）：
+ *   Streamdown 不挂 className，而是在每个生成的 DOM 元素上挂
+ *   `data-streamdown="<role>"` 属性 + 内置 Tailwind 类（h-8 / bg-muted /
+ *   px-1.5 等）。所以 PR #58 用的 `.code-block-download-button` 类
+ *   选择器永远命中 0 个元素 — 视觉上下载按钮还在显示。
+ *
+ *   完整属性表（streamdown@2.5.0 dist 抓取）：
+ *     code-block / code-block-header / code-block-body /
+ *     code-block-actions / code-block-copy-button /
+ *     code-block-download-button / inline-code 等
+ *
+ * 修复：全部改用 [data-streamdown="..."] attribute selector，
+ * 并以 !important 覆盖 streamdown 内联的 Tailwind 类（h-8 / bg-muted）。
+ * ============================================================ */
+
+/* inline code chip — M3 进一步减重：去掉填充背景，仅保留 0.5px 描边
+ * 让 chip 在密集列表（"没有 package.json / Cargo.toml / pyproject.toml..."）
+ * 中不再打断阅读节奏，但保留最低限度的"代码身份"边界。 */
+[data-streamdown="inline-code"] {
+  padding: 0 4px !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  border: 0.5px solid var(--fill-tertiary) !important;
+  color: var(--text-primary, currentColor) !important;
+  font-size: 11.5px !important;
+}
+
+/* Streamdown links render as buttons so they can route through the app.
+ * Reset native button chrome and give URLs a quiet, readable link-chip shape. */
+.msg-assist-body [data-streamdown="link"] {
+  display: inline-flex !important;
+  align-items: center;
+  max-width: 100%;
+  padding: 1px 6px !important;
+  border: 0.5px solid var(--border) !important;
+  border-radius: 5px !important;
+  background: var(--fill-1) !important;
+  color: var(--brand-active) !important;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none !important;
+  vertical-align: baseline;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.msg-assist-body [data-streamdown="link"]:hover {
+  border-color: var(--brand-active) !important;
+  background: var(--brand-subtle) !important;
+}
+
+.msg-assist-body [data-streamdown="link"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Streamdown's external-link confirmation is generated from package code with
+ * utility classes that are not part of our CSS build. Provide the app-native
+ * chrome here so it does not appear as an unstyled block inside the message. */
+.msg-assist-body [data-streamdown="link-safety-modal"] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 260 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  padding: 24px;
+  background: rgba(10, 10, 12, 0.34) !important;
+  backdrop-filter: blur(4px);
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] {
+  position: relative !important;
+  display: flex !important;
+  width: min(420px, 100%) !important;
+  max-width: 420px !important;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 0.5px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  color: var(--text-1) !important;
+  box-shadow: var(--shadow-popover);
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > button:first-child {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--text-3) !important;
+  cursor: pointer;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > button:first-child:hover {
+  background: var(--fill-1) !important;
+  color: var(--text-1) !important;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:first-of-type {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 34px;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:first-of-type > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:first-of-type p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:nth-of-type(2) {
+  overflow-wrap: anywhere;
+  padding: 9px 10px;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--fill-1);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:last-child {
+  display: flex;
+  gap: 8px;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:last-child > button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 12px !important;
+  border: 0.5px solid var(--border) !important;
+  border-radius: 8px !important;
+  background: var(--surface) !important;
+  color: var(--text-1) !important;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:last-child > button:hover {
+  background: var(--fill-1) !important;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] > div:last-child > button:last-child {
+  border-color: var(--brand-active) !important;
+  background: var(--brand-active) !important;
+  color: var(--brand-foreground) !important;
+}
+
+.msg-assist-body [data-streamdown="link-safety-modal"] > [role="presentation"] button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 代码块头 — streamdown 内置 h-8（32px），用 height 强制压扁 */
+[data-streamdown="code-block-header"] {
+  height: 24px !important;
+  padding-inline: 10px;
+  font-size: 10.5px;
+}
+
+/* M3 #8：language="text" 是无意义占位（多用于 tree / log 等纯文本输出），
+ * 整个 header 隐藏（actions 在 .code-block-actions 浮层，不受影响）。 */
+[data-streamdown="code-block-header"][data-language="text"] {
+  display: none !important;
+}
+
+/* 操作区（漂浮胶囊） — 收紧 gap、按钮内边距 */
+[data-streamdown="code-block-actions"] {
+  gap: 0 !important;
+  padding: 2px !important;
+}
+
+/* 隐藏下载按钮 — chat 短片段无下载需求，复制即可；
+   Artifact 面板有自己的下载入口不受影响。 */
+[data-streamdown="code-block-download-button"] {
+  display: none !important;
+}
+
+/* 复制按钮在压扁后做尺寸跟随，确保点击区不缩太狠（接近 22pt） */
+[data-streamdown="code-block-copy-button"] {
+  height: 22px;
+  width: 22px;
+  padding: 2px !important;
+}
+
+/* ============================================================
+ * SidebarProvider 高度修复（终于找到的真根因）
+ *
+ * shadcn 的 <SidebarProvider> 渲染 <div class="... min-h-svh ...">。
+ * `min-h-svh` 是**最小**高度 = 100svh，但没有 max-height / height —
+ * 当 chat 内容超过 viewport 时，provider 撑开到内容自然高度（实测
+ * viewport 498px 时 provider 撑到 1379px），所有下游 flex-1 失效，
+ * ConversationStream 撑满整个高度，composer 被推到 viewport 外。
+ *
+ * 此前 PR #86/#87/#88 都在下游修补（InputGroup / inner main），但
+ * 源头在这里 — provider 必须是**固定**高度 100svh，不是 min。
+ *
+ * 修复：覆盖 height + 重置 min-height，让 provider 严格等于 viewport，
+ * 超出部分由 ConversationStream 内部 overflow-y 处理（已就绪）。
+ * ============================================================ */
+[data-slot="sidebar-wrapper"] {
+  height: 100svh;
+  min-height: 0;
+}
+
+/* §6.b ChatHeader (.chat-header) covering 已删除 (2026-05-07 重写)。
+ * V1 .chat-header / .chat-header-title / .chat-header-action 已被
+ * ChatHeader (.conv-topbar / .conv-title / .conv-action) 替换。
+ * Single source of truth 在 src/pages/chat/chat.css。 */
+
+/* §6.c ConversationStream → conv-stream covering 已删除 (2026-05-07 重写)。
+ * V1 ai-elements Conversation/ConversationContent 不再渲染 — ConversationStream
+ * 自渲染 .conv-stream，single source of truth 在 src/pages/chat/chat.css。 */
+
+/* §7 Composer and message hover action compatibility selectors were removed
+ * after ChatRoot switched to feature-owned `.composer-*` and `.msg-*` CSS. */

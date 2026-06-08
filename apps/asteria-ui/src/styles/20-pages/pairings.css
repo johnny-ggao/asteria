@@ -1,0 +1,119 @@
+/**
+ * apps/frontend/src/styles/20-pages/pairings.css
+ *
+ * 1:1 rewrite from design /tmp/vulture-design-AAuv/vulture/project/shared/pages.css L2924-2953
+ * (pairings list)
+ *
+ * Phase 7 D-01 (one-shot rewrite).
+ * Last rewritten: 2026-05-28 per Phase 7 PLAN 07-05.
+ *
+ * Linear B&W constraints (D-01c): NO blur filters on backdrop, NO multi-pixel
+ * box-shadow, NO warm accents or oklch warm hues. All surface, border, text,
+ * and fill tokens come via tokens-linear.css cascade.
+ *
+ * Boundary note: pairings.css adds ONLY pair-* specific rules. MUST NOT
+ * re-define: .conn-summary / .conn-tabs / .set2-row / .chip / .chip-dot /
+ * .meta-mono / .set2-auth-tag (defined in connections.css / settings.css).
+ */
+
+/* ===== Pairings layout ===== */
+.pair-wrap {
+  margin: 0 var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.pair-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pair-section-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.pair-h {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pair-h-meta {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+/* ===== Empty state ===== */
+.pair-empty {
+  padding: 18px 20px;
+  background: var(--fill-1);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+}
+
+.pair-empty-t {
+  margin-bottom: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pair-empty-s {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.pair-empty-embedded .pair-empty-t {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.pair-empty-embedded .pair-empty-s {
+  font-size: 11px;
+}
+
+/* ===== Rows ===== */
+.pair-row {
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+}
+
+.pair-row:hover {
+  border-color: var(--border-strong);
+}
+
+.pair-row-ch {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.pair-row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.pair-row-last {
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
+.pair-actions {
+  display: inline-flex;
+  gap: 6px;
+}

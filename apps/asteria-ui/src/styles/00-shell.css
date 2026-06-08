@@ -1,0 +1,428 @@
+/*
+ * apps/frontend/src/styles/00-shell.css
+ *
+ * Shell chrome: window frame, titlebar, traffic lights, sidebar, content area.
+ * Resolved for locked TWEAK_DEFAULTS (density=compact, sidebar=glass, theme=light).
+ *
+ * Source: tokens.css §"App shell" + tokens-macos.css §"App window / Sidebar".
+ * Dead variant selectors stripped:
+ *   - [data-shell=*] warm-shell overrides (macOS always white/black)
+ *   - [data-sidebar="solid"] variant
+ *   - .no-sidebar-glass toggle (tweaks panel removed)
+ *   - [data-window-focus="off"] blur state (not wired this slice)
+ * Ancestor coupling preserved as-is (e.g. .app-window .mac-traffic .tl).
+ */
+
+/* ============================================================
+ * Document-level overscroll lock — macOS WKWebView rubber-band fix.
+ * tokens.css sets html,body{margin:0;padding:0;height:100%} but no
+ * overflow:hidden or overscroll-behavior, so the document can
+ * rubber-band-bounce the whole .page-wrap, causing:
+ *   (1) body{background:var(--bg-tertiary)} reveals a contrasting
+ *       strip behind .page-wrap during bounce = the "gap" artifact;
+ *   (2) the opaque .page-wrap rectangle translates and overlaps the
+ *       OS rounded-corner region = bottom corners appear square.
+ * Fix: lock document scroll to hidden; align body bg with app chrome;
+ * inner scroll containers get overscroll-behavior:contain separately.
+ * 00-shell.css loads AFTER tokens.css (per main.tsx import order)
+ * so these rules win via cascade without touching tokens.css.
+ * ============================================================ */
+html, body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--shell-gradient-from);
+}
+
+:root[data-theme="dark"] body {
+  background: var(--background);
+}
+
+/* ============================================================
+ * Root mount point — height backstop so .page-wrap / .app-window
+ * always have a real block dimension even before the first paint.
+ * background matches --shell-gradient-from to avoid sub-pixel
+ * webview-white bleed on resize rounding.
+ * ============================================================ */
+#root {
+  height: 100%;
+  background: var(--shell-gradient-from);
+}
+
+:root[data-theme="dark"] #root {
+  background: var(--background);
+}
+
+/* ============================================================
+ * Page wrap — fills the native OS window (Path B: native decorations)
+ * width:100% avoids the scrollbar-width overhang of 100vw.
+ * height:100dvh uses the dynamic viewport unit so mobile-chrome
+ * address-bar collapse is handled; on desktop == 100vh.
+ * ============================================================ */
+.page-wrap {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--shell-gradient-from);
+}
+
+:root[data-theme="dark"] .page-wrap {
+  background: var(--background);
+}
+
+/* ============================================================
+ * App window — fluid container filling the native window.
+ * Element + position:relative + data-* attrs are LOAD-BEARING:
+ *   - PortalHost.tsx querySelector(".app-window") portal target
+ *   - .shell-body { position:absolute; inset:0 } containing block
+ *   - attribute selectors: structure.css .app-window[data-density],
+ *     history.css .app-window[data-mono-tags], etc.
+ * Native OS chrome now provides the titlebar/controls/shadow/corners,
+ * so the prototype's fixed 1280×800 size, fake border-radius/box-shadow,
+ * ::before titlebar hairline, and .mac-traffic lights are removed.
+ * ============================================================ */
+.app-window {
+  --sidebar-width: 220px;
+  --titlebar-height: 28px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  background: var(--shell-gradient-from);
+  isolation: isolate;
+}
+
+/* Unlayered (00-shell) beats @layer theme in tokens-linear.css. Rail = fully hidden sidebar. */
+.app-window[data-sidebar="rail"] {
+  --sidebar-width: 0px;
+}
+
+.app-window[data-sidebar="rail"] .sidebar {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 0;
+  border-right-width: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+ * Shell body — sidebar + content grid.
+ * inset:0 fills the full fluid .app-window (its position:relative is
+ * the containing block). Scrim (z-index:60) and modal (z-index:61)
+ * still sit above shell-body content.
+ * ============================================================ */
+.shell-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* ============================================================
+ * Sidebar — macOS NSVisualEffectView glass material
+ * ============================================================ */
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  max-width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--glass-sidebar-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-right: 0.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-3) var(--s-2) var(--s-2);
+  padding-top: 36px; /* titlebar offset (tokens-macos.css) */
+  position: relative;
+}
+
+/* Nav list */
+.sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0; /* allow flex shrink so sb-bottom stays pinned at sidebar bottom */
+  overflow-y: auto; /* scroll nav items if they overflow, keeping sb-bottom visible */
+  overscroll-behavior: contain; /* prevent inner scroll chaining to document rubber-band */
+}
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-1);
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 80ms ease;
+  text-decoration: none;
+}
+
+.sb-item:hover { background: rgba(0, 0, 0, 0.05); }
+:root[data-theme="dark"] .sb-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Active state owned by tokens-linear.css `.sb-item-active` (fill-2 bg + fw 600). */
+
+/* Bottom pinned section (settings) */
+.sb-bottom {
+  border-top: 0.5px solid var(--border);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+/* Collapse button: hidden at rest, revealed when sidebar is hovered (browser dev only). */
+.sb-collapse {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  border-radius: 4px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 120ms, background 120ms;
+}
+
+/* Reveal collapse button only when sidebar is hovered */
+.sidebar:hover .sb-collapse {
+  opacity: 1;
+}
+
+.sb-collapse:hover {
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+
+/* Expand button (shown when nav is collapsed) */
+.sb-expand {
+  background: transparent;
+  border: 0;
+  color: var(--text-3);
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  position: absolute;
+  top: 36px;
+  left: 8px;
+  z-index: 70;
+}
+
+.sb-expand:hover {
+  background: var(--fill-1);
+  color: var(--text-1);
+}
+
+/* ============================================================
+ * Content area
+ * ============================================================ */
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================================
+ * Native shell titlebar toolbar (Tauri titleBarStyle: Overlay)
+ * Pages register actions via TitlebarToolbarProvider; conv page
+ * mounts its six top-right buttons here instead of in-page.
+ * ============================================================ */
+/* Single flex row: leading toggle + drag spacer + trailing actions (one centered row). */
+html[data-native-shell="true"] {
+  /* Sync trafficLightPosition.x with tauri.conf.json (y only resizes NS titlebar frame in Wry). */
+  --titlebar-traffic-x: 10px;
+  --titlebar-traffic-cluster-width: 46px;
+  --titlebar-traffic-inset-left: calc(
+    var(--titlebar-traffic-x) + var(--titlebar-traffic-cluster-width)
+  );
+  --titlebar-height: 48px;
+  --titlebar-toolbar-padding-right: 18px;
+  --titlebar-toolbar-gap: 4px;
+  --titlebar-leading-gap-collapsed: 12px;
+  --titlebar-btn-size: 28px;
+  --titlebar-icon-size: 15px;
+  /* Optical vertical center of native traffic lights (Wry y does not move them). */
+  --titlebar-traffic-center-y: 17px;
+  --titlebar-toolbar-btn-offset-top: calc(
+    var(--titlebar-traffic-center-y) - var(--titlebar-btn-size) / 2
+  );
+}
+
+html[data-native-shell="true"] .sidebar {
+  padding-top: calc(var(--titlebar-height) + 8px);
+}
+
+html[data-native-shell="true"] .sb-expand {
+  display: none;
+}
+
+html[data-native-shell="true"] .sidebar .sb-collapse {
+  display: none;
+}
+
+/* Overlay layer is anchored to .app-window so --sidebar-width follows expanded/rail. */
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  height: var(--titlebar-height);
+  padding: var(--titlebar-toolbar-btn-offset-top) var(--titlebar-toolbar-padding-right) 0 0;
+  pointer-events: auto;
+}
+
+/* Sidebar toggle: expanded → sidebar right edge; rail → after traffic lights + gap. */
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading {
+  position: absolute;
+  top: var(--titlebar-toolbar-btn-offset-top);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--titlebar-btn-size);
+  height: var(--titlebar-btn-size);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+html[data-native-shell="true"] .app-window[data-sidebar="expanded"] .shell-titlebar-toolbar-leading {
+  left: calc(var(--sidebar-width) - var(--titlebar-btn-size));
+}
+
+html[data-native-shell="true"] .app-window[data-sidebar="rail"] .shell-titlebar-toolbar-leading {
+  left: calc(
+    var(--titlebar-traffic-inset-left) + var(--titlebar-leading-gap-collapsed)
+  );
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing {
+  display: inline-flex;
+  align-items: center;
+  height: var(--titlebar-btn-size);
+  gap: var(--titlebar-toolbar-gap);
+  flex-shrink: 0;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-spacer {
+  flex: 1;
+  align-self: stretch;
+  margin-left: max(
+    var(--sidebar-width),
+    calc(
+      var(--titlebar-traffic-inset-left) + var(--titlebar-leading-gap-collapsed) +
+        var(--titlebar-btn-size)
+    )
+  );
+  pointer-events: auto;
+  -webkit-app-region: drag;
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar .btn-icon,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar {
+  width: var(--titlebar-btn-size) !important;
+  height: var(--titlebar-btn-size) !important;
+  min-width: var(--titlebar-btn-size);
+  min-height: var(--titlebar-btn-size);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+  -webkit-app-region: no-drag;
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar .btn-icon svg,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar svg {
+  display: block;
+  width: var(--titlebar-icon-size);
+  height: var(--titlebar-icon-size);
+}
+
+/* Trailing conv toolbar: flat like titlebar sidebar toggle — no fill halo or shadow. */
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon.is-on,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:hover,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:active,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:focus,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:focus-visible {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon.is-on,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:hover {
+  color: var(--text-1);
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-trailing .btn-icon:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: 1px;
+}
+
+/* Sidebar toggle: icon-only, no hover halo. */
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar {
+  border-radius: 5px;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar:hover,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar:active,
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-1);
+}
+
+html[data-native-shell="true"] .app-window .shell-titlebar-toolbar-leading .sb-titlebar-sidebar:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: 1px;
+}
+
+html:not([data-native-shell="true"]) .shell-titlebar-toolbar {
+  display: none;
+}
+
+html[data-native-shell="true"] .conv-actions {
+  display: none;
+}
+
+html[data-native-shell="true"] .conv-topbar {
+  padding-top: calc(var(--titlebar-height) + 8px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}

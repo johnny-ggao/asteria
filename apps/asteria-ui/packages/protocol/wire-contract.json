@@ -1,0 +1,1594 @@
+{
+  "events": [
+    {
+      "canonical_type": "workflow.created",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "runId",
+          "type": "string|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "classification",
+          "type": "WorkflowTierClassification|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.text_delta",
+      "wire_alias": null,
+      "lifted_keys": [
+        "text"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.reasoning_delta",
+      "wire_alias": "reasoning.delta",
+      "lifted_keys": [
+        "text",
+        "itemId"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "itemId",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.reasoning_done",
+      "wire_alias": "reasoning.done",
+      "lifted_keys": [
+        "text",
+        "itemId"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "itemId",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.tool_input_available",
+      "wire_alias": "tool.input-available",
+      "lifted_keys": [
+        "callId",
+        "name",
+        "input"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "input",
+          "type": "any",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.tool_output_available",
+      "wire_alias": "tool.output-available",
+      "lifted_keys": [
+        "callId",
+        "name",
+        "input",
+        "output",
+        "durationMs"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "input",
+          "type": "any",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "output",
+          "type": "any",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.tool_output_error",
+      "wire_alias": "tool.output-error",
+      "lifted_keys": [
+        "callId",
+        "name",
+        "input",
+        "errorText",
+        "durationMs"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "input",
+          "type": "any",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "errorText",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.awaiting_approval",
+      "wire_alias": "tool.ask",
+      "lifted_keys": [
+        "callId",
+        "tool",
+        "input",
+        "diff"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "input",
+          "type": "any",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "diff",
+          "type": "string|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "agentChain",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "request",
+          "type": "WorkflowApprovalRequest|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "decision",
+          "type": "WorkflowApprovalDecision|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "subagentChain",
+          "type": "string[]|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "subagentChainIds",
+          "type": "string[]|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.guardrail_triggered",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.lifecycle",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "data",
+          "type": "any",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.approval.user_decision",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "WorkflowApprovalDecision",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.context.built",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "context",
+          "type": "ContextBuiltContext|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.feedback.recorded",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "feedback",
+          "type": "WorkflowFeedbackEntry",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.reflection.recorded",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "reflection",
+          "type": "WorkflowReflectionEntry",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.artifact.created",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "type": "any|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "uri",
+          "type": "string|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.agent.handoff",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "fromAgentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "toAgentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.skill.active_changed",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "conversationId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "skillName",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "action",
+          "type": "\"engaged\"|\"cleared\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.todo.updated",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "items",
+          "type": "any[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.completed",
+      "wire_alias": null,
+      "lifted_keys": [
+        "finalText"
+      ],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "finalText",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "usage",
+          "type": "WorkflowSdkUsagePayload|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.sdk.failed",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "error",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "WorkflowFailureSource",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.cancelled",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "reason",
+          "type": "string|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.recoverable",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "error",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "canRetry",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.runtime.subagent.started",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "subRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "subAgentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "agentChain",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "parentToolCallId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.runtime.subagent.completed",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "subRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "subAgentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "outcome",
+          "type": "WorkflowRuntimeSubagentOutcome",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "finalText",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.fake.completed",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": true,
+      "payload_fields": [
+        {
+          "name": "finalText",
+          "type": "string|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "canonical_type": "workflow.failed",
+      "wire_alias": null,
+      "lifted_keys": [],
+      "streamable": false,
+      "payload_fields": [
+        {
+          "name": "error",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "WorkflowFailureSource",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "non_event_schemas": [
+    {
+      "name": "WorkflowTierClassification",
+      "fields": [
+        {
+          "name": "tier",
+          "type": "WorkflowTier",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "reasons",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "safetyOverrides",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowApprovalRequest",
+      "fields": [
+        {
+          "name": "callId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "WorkflowApprovalDecision",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowProposal",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workflowRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "\"implicit\"|\"full\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "tier",
+          "type": "WorkflowTier",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "goal",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "assumptions",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "options",
+          "type": "WorkflowProposalOption[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "recommendedOptionId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "requiresUserSelection",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "selectionReason",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowProposalOption",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "steps",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "expectedTools",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "expectedFiles",
+          "type": "string[]",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "risk",
+          "type": "\"low\"|\"medium\"|\"high\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "cost",
+          "type": "\"low\"|\"medium\"|\"high\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "reversible",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "recommended",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowRun",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "conversationId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workspaceId",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "tier",
+          "type": "WorkflowTier",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "\"queued\"|\"running\"|\"awaiting_selection\"|\"awaiting_approval\"|\"recoverable\"|\"succeeded\"|\"failed\"|\"cancelled\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "currentStage",
+          "type": "WorkflowStage",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "selectedOptionId",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "memoryEnabled",
+          "type": "boolean|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowStageRecord",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workflowRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "stage",
+          "type": "WorkflowStage",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "WorkflowStageStatus",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "startedAt",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "completedAt",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "summary",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "error",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "WorkflowFeedbackEntry",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workflowRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "outcome",
+          "type": "\"succeeded\"|\"failed\"|\"cancelled\"|\"interrupted\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "selectedOptionId",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "completedSteps",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "failedSteps",
+          "type": "record<string, unknown>[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "toolSummary",
+          "type": "record<string, unknown>[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "usage",
+          "type": "unknown",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "userFeedback",
+          "type": "record<string, unknown>",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowReflectionEntry",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workflowRunId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "successAssessment",
+          "type": "\"complete\"|\"partial\"|\"failed\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "unresolvedItems",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "failureCategory",
+          "type": "\"context_insufficient\"|\"tool_failure\"|\"permission_blocked\"|\"model_error\"|\"runtime_error\"|\"user_changed_goal\"",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "memorySuggestions",
+          "type": "record<string, unknown>[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "evalCandidates",
+          "type": "record<string, unknown>[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "nextRunHints",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "WorkflowSdkUsagePayload",
+      "fields": [
+        {
+          "name": "totalTokens",
+          "type": "number",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "inputTokens",
+          "type": "number|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "outputTokens",
+          "type": "number|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "cacheReadTokens",
+          "type": "number|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        },
+        {
+          "name": "cacheWriteTokens",
+          "type": "number|null",
+          "required": false,
+          "optional": true,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "ContextBuiltContext",
+      "fields": [
+        {
+          "name": "contextPrompt",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "provenance",
+          "type": "ContextProvenanceEntry[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "truncated",
+          "type": "boolean",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "ContextProvenanceEntry",
+      "fields": [
+        {
+          "name": "scope",
+          "type": "\"user\"|\"workspace\"|\"agent\"|\"project\"|\"conversation\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "\"user_message\"|\"agent_reflection\"|\"tool_observation\"|\"manual\"|\"mcp_recall\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "Message",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "conversationId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "\"user\"|\"assistant\"|\"system\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "runId",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "attachments",
+          "type": "MessageAttachment[]",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "parts",
+          "type": "record<string, unknown>|record<string, unknown>|record<string, unknown>|record<string, unknown>[]",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "runDurationMs",
+          "type": "number",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        },
+        {
+          "name": "tokenTotal",
+          "type": "number",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "MessageAttachment",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "blobId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "\"image\"|\"file\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "mimeType",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "sizeBytes",
+          "type": "number",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "contentUrl",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "Conversation",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "permissionMode",
+          "type": "\"default\"|\"read_only\"|\"auto_review\"|\"full_access\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "workingDirectory",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "modelRef",
+          "type": "string|null",
+          "required": true,
+          "optional": false,
+          "nullable": true
+        },
+        {
+          "name": "pinned",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "archived",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "HookListItem",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "\"bundled\"|\"managed\"|\"workspace\"|\"package\"",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "events",
+          "type": "\"SessionStart\"|\"UserPromptSubmit\"|\"PreToolUse\"|\"PermissionRequest\"|\"PostToolUse\"|\"PreCompact\"|\"PostCompact\"|\"Stop\"[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "eligible",
+          "type": "boolean",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "reasons",
+          "type": "string[]",
+          "required": true,
+          "optional": false,
+          "nullable": false
+        },
+        {
+          "name": "loadError",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "nullable": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+/* =============================================================
+ * apps/frontend/src/styles/30-fidelity/harness.css
+ *
+ * Phase 3 plan 03-08 D-04 pixel-fidelity harness chrome.
+ *
+ * Mounted by App.tsx when ?fidelity=<state> matches a Phase-3
+ * atom/scene state. Centers the bare component on a clean stage
+ * so screenshots capture only the target visual (no sidebar,
+ * titlebar, status bar, or other chrome).
+ *
+ * Atom-tier states: 4 PNG.
+ * Scene-tier states: 6 PNG.
+ * atom-thinking is a single PNG with split-view (left closed /
+ * right open) — see .fidelity-thinking-split below.
+ * ============================================================= */
+
+.fidelity-stage {
+  /* 1280x800 viewport from capture-app-screens.mjs */
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: var(--surface-canvas, #ffffff);
+}
+
+.fidelity-stage-atom {
+  /* atoms render small; pin a generous frame so screenshots have
+   * predictable bbox even for tiny atoms (Cursor is 7x13). */
+}
+
+.fidelity-stage-scene {
+  /* scenes render a full MsgRow; align top so plan/footer never
+   * scroll out of the 1280x800 frame. */
+  align-items: flex-start;
+}
+
+.fidelity-atom-frame {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 32px;
+  background: var(--surface-msg, #ffffff);
+  border: 1px dashed var(--border-hairline, #e0e0e0);
+  border-radius: 8px;
+}
+
+/* gap-closure #2: widen split + strengthen hairline so left-closed vs right-open is unambiguous in 1280x800 PNG. */
+.fidelity-thinking-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding: 32px 24px;
+  border: none;
+  min-width: 880px;
+}
+
+.fidelity-thinking-half {
+  flex: 1 1 0;
+  padding: 24px 48px;
+  min-width: 0;
+}
+
+.fidelity-thinking-half[data-side="left"] {
+  border-right: 1.5px dashed var(--border-strong, #c0c0c0);
+}
+
+.fidelity-scene-frame {
+  width: 100%;
+  max-width: 860px;
+  padding: 24px;
+}
+
+/* Phase 4 PageConv full-viewport scenes (drawer-open / preview-modal-open) */
+.fidelity-stage-pageconv {
+  min-height: 100vh;
+  width: 100vw;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.fidelity-stage-pageconv > .conv-layout {
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* Phase 4 FilePreview atom — modal overlay fills capture viewport */
+.fidelity-stage-file-preview {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+/* Phase 5 composer atoms + modal host */
+.fidelity-stage-composer {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.fidelity-stage-pageconv .app-window {
+  border: none;
+  box-shadow: none;
+}
+
+.fidelity-composer-bar-frame {
+  min-width: 720px;
+  justify-content: flex-end;
+}
+
+.fidelity-at-picker-frame .composer-input {
+  min-height: 48px;
+}
+
+.fidelity-modal-host-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--surface-canvas, #ffffff);
+}
